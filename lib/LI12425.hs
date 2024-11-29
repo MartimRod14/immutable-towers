@@ -24,6 +24,7 @@ module LI12425 (
 
 import System.Random (mkStdGen, randoms)
 
+
 -- | Tipo de terrenno do mapa.
 data Terreno
   = -- | Torres constroem-se sobre o relvado do mapa.
