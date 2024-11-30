@@ -11,5 +11,6 @@ module Tarefa3 where
 
 import LI12425
 
+-- | Atualiza o estado do jogo com base no tempo decorrido.
 atualizaJogo :: Tempo -> Jogo -> Jogo
 atualizaJogo = undefined

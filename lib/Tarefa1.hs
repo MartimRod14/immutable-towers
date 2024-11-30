@@ -10,6 +10,7 @@ Módulo para a realização da Tarefa 1 de LI1 em 2024/25.
 module Tarefa1 where
 
 import LI12425
+import Data.List (nub)
 
 
 validaJogo :: Jogo -> Bool 
@@ -19,18 +20,17 @@ validaJogo = undefined
 validaPortaisExistem :: [Portal] -> Bool 
 validaPortaisExistem portais = not (null portais)
 
+-- | Verifica se uma posição está dentro dos limites do mapa.
 posicaoValida :: Mapa -> Int -> Int -> Bool
 posicaoValida mapa linha coluna =
   linha >= 0 && linha < length mapa && coluna >= 0 && coluna < length (head mapa)
 
-
--- | Verifica se a posição está sobre Terra
+-- | Verifica se a posição no mapa está sobre um terreno de tipo 'Terra'.
 posicaoSobreTerra :: Mapa -> Posicao -> Bool
 posicaoSobreTerra mapa (x, y) =
   let linha = floor y
       coluna = floor x
-   in posicaoValida mapa linha coluna && (mapa !! linha !! coluna == Terra)
-
+   in posicaoValida mapa linha coluna && mapa !! linha !! coluna == Terra
 
 -- | Verifica se todos os portais estão sobre terrenos de terra
 validaPortaisSobreTerra :: Mapa -> [Portal] -> Bool
@@ -86,3 +86,69 @@ validaPortais mapa posBase torres portais =
   validaCaminhoPortaisBase mapa posBase portais &&
   validaPortaisSemSobreposicao posBase torres portais &&
   validaOndasPorPortal portais
+
+
+-- | Verifica se todos os inimigos por lançar:
+-- 1) Estão na posição do portal 
+-- 2) Têm vida positiva 
+-- 3) Não possuem projéteis ativos
+
+validaInimigosPorLancar :: Posicao -> [Inimigo] -> Bool 
+validaInimigosPorLancar posPortal inimigos = 
+  all (\inimigo -> 
+        posicaoInimigo inimigo == posPortal  && 
+        vidaInimigo inimigo > 0  &&
+        null (projeteisInimigo inimigo)
+      ) inimigos
+
+-- | Verifica se todos os inimigos em jogo estão sobre Terra 
+validaInimigosSobreTerra :: Mapa -> [Inimigo] -> Bool
+validaInimigosSobreTerra mapa =
+  all (\inimigo -> posicaoSobreTerra mapa (posicaoInimigo inimigo))
+
+
+-- | Verifica se os inimigos não estão sobrepostos a torres.
+validaInimigosSemSobreposicao :: [Torre] -> [Inimigo] -> Bool
+validaInimigosSemSobreposicao torres inimigos =
+  all (\inimigo -> all (\torre -> posicaoInimigo inimigo /= posicaoTorre torre) torres) inimigos 
+
+-- | Verifica se todos os inimigos têm velocidades não negativas 
+validaVelocidadeInimigos :: [Inimigo] -> Bool
+validaVelocidadeInimigos = all (\inimigo -> velocidadeInimigo inimigo >= 0)
+
+-- | Verifica se a lista de projéteis ativos está "normalizada", ou seja:
+--   1. Não há mais do que um projétil do mesmo tipo.
+--   2. Não existem combinações inválidas de projéteis, como:
+--      * 'Fogo' e 'Resina' simultaneamente.
+--      * 'Fogo' e 'Gelo' simultaneamente.
+validaProjeteisInimigo :: [Inimigo] -> Bool 
+validaProjeteisInimigo = 
+  all (\inimigo -> 
+        let tipos = map tipoProjetil (projeteisInimigo inimigo) 
+        in semDuplicados tipos && combinacaoInvalida tipos )
+
+-- | Verifica se não há projéteis duplicados do mesmo tipo.
+semDuplicados :: [TipoProjetil] -> Bool
+semDuplicados tipos = length tipos == length (nub tipos)
+
+-- | Verifica se não existem combinações inválidas de projéteis.
+combinacaoInvalida :: [TipoProjetil] -> Bool
+combinacaoInvalida tipos =
+  not ((Fogo `elem` tipos && Resina `elem` tipos) ||
+       (Fogo `elem` tipos && Gelo `elem` tipos))
+
+
+-- | Valida todos os critérios relacionados aos inimigos:
+--   1. Valida os inimigos por lançar.
+--   2. Garante que os inimigos em jogo estão sobre terra.
+--   3. Verifica que não estão sobrepostos a torres.
+--   4. Confirma que todos têm velocidades não negativas.
+--   5. Valida a normalização da lista de projéteis ativos.
+
+validaInimigos :: Mapa -> Posicao -> [Torre] -> [Inimigo] -> [Inimigo] -> Bool 
+validaInimigos mapa posPortal torres inimigosEmJogo inimigosPorLancar = 
+  validaInimigosPorLancar posPortal inimigosPorLancar &&
+  validaInimigosSobreTerra mapa inimigosEmJogo &&
+  validaInimigosSemSobreposicao torres inimigosEmJogo &&
+  validaVelocidadeInimigos (inimigosEmJogo ++ inimigosPorLancar) &&
+  validaProjeteisInimigo (inimigosEmJogo ++ inimigosPorLancar)
