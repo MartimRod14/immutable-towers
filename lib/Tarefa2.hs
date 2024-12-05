@@ -32,15 +32,56 @@ inimigosNoAlcance torre inimigos = verificaAlcance inimigos
 
 
 
+-- Entrada
+
+-- torre contém informações do 
+          -- dano  
+          -- tipo de projétil
+
+-- inimigo contém informações de 
+          -- Posicao
+          -- vida
+          -- lista de Projetil ativos
 
 
+-- Função principal para atualizar o estado do inimigo ao ser atingido por uma torre}
 
-
-
--- | Aplica o impacto de um projétil num inimigo
 atingeInimigo :: Torre -> Inimigo -> Inimigo
-atingeInimigo = undefined
+atingeInimigo torre inimigo = undefined
 
+
+
+existe :: TipoProjetil -> Projetil -> Bool
+existe _ [] = False
+existe tipo (proj:resto) =
+  if tipoProjetil proj == tipo
+    then True
+    else existe tipo resto
+
+
+removeTipo :: TipoProjetil -> Projetil -> Projetil
+removeTipo _ [] = []
+removeTipo tipo (proj:resto) =
+  if tipoProjetil proj /= tipo
+    then proj : removeTipo tipo resto
+    else removeTipo tipo resto
+
+
+dobraDuracao :: TipoProjetil -> Projetil -> Projetil
+dobraDuracao _ [] = []
+dobraDuracao tipo (proj:resto) =
+  if tipoProjetil proj == tipo
+    then proj { duracaoProjetil = 2 * duracaoProjetil proj } : dobraDuracao tipo resto
+    else proj : dobraDuracao tipo resto
+
+
+
+combinaProjetil :: Projetil -> Projetil -> Projetil
+combinaProjetil novoProj [] = [novoProj]
+combinaProjetil novoProj (proj:resto) =
+  if tipoProjetil proj == tipoProjetil novoProj
+    then combinaProjetil (novoProj { duracaoProjetil = duracaoProjetil novoProj + duracaoProjetil proj }) resto
+    else proj : combinaProjetil novoProj resto
 
 
 
