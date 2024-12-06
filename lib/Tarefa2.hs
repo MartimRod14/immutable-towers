@@ -47,47 +47,81 @@ inimigosNoAlcance torre inimigos = verificaAlcance inimigos
 -- Função principal para atualizar o estado do inimigo ao ser atingido por uma torre}
 
 atingeInimigo :: Torre -> Inimigo -> Inimigo
-atingeInimigo torre inimigo = undefined
+atingeInimigo torre inimigo =
+  inimigo {
+    vidaInimigo = novaVida (vidaInimigo inimigo) (danoTorre torre),
+    projeteisInimigo = atualizaSinergia (projetilTorre torre) (projeteisInimigo inimigo)
+  }
+
+novaVida :: Float -> Float -> Float
+novaVida vidaAtual dano = vidaAtual - dano
+
+
+-- Remove todos os projéteis de um tipo específico da lista de projéteis (projeteisInimigo).
+
+removeTipo :: TipoProjetil -> [Projetil] -> [Projetil]
+removeTipo _ [] = []
+removeTipo tipo (proj:resto) =
+  if tipoProjetil proj == tipo
+    then removeTipo tipo resto
+    else proj : removeTipo tipo resto
 
 
 
-existe :: TipoProjetil -> Projetil -> Bool
+-- Verifica se existe pelo menos um projétil de um tipo específico na lista.
+
+existe :: TipoProjetil -> [Projetil] -> Bool
 existe _ [] = False
 existe tipo (proj:resto) =
   if tipoProjetil proj == tipo
     then True
     else existe tipo resto
 
+-- Dobra a duração do primeiro projétil de um tipo específico encontrado na lista.
 
-removeTipo :: TipoProjetil -> Projetil -> Projetil
-removeTipo _ [] = []
-removeTipo tipo (proj:resto) =
-  if tipoProjetil proj /= tipo
-    then proj : removeTipo tipo resto
-    else removeTipo tipo resto
-
-
-dobraDuracao :: TipoProjetil -> Projetil -> Projetil
+dobraDuracao :: TipoProjetil -> [Projetil] -> [Projetil]
 dobraDuracao _ [] = []
 dobraDuracao tipo (proj:resto) =
   if tipoProjetil proj == tipo
-    then proj { duracaoProjetil = 2 * duracaoProjetil proj } : dobraDuracao tipo resto
+    then proj { duracaoProjetil = 2*duracaoProjetil proj } : resto
     else proj : dobraDuracao tipo resto
 
 
-
-combinaProjetil :: Projetil -> Projetil -> Projetil
-combinaProjetil novoProj [] = [novoProj]
-combinaProjetil novoProj (proj:resto) =
-  if tipoProjetil proj == tipoProjetil novoProj
-    then combinaProjetil (novoProj { duracaoProjetil = duracaoProjetil novoProj + duracaoProjetil proj }) resto
-    else proj : combinaProjetil novoProj resto
-
+-- dobraDuracao :: TipoProjetil -> [Projetil] -> [Projetil]
+dobraDuracao _ [] = []
+dobraDuracao tipo (proj:resto) =
+  if tipoProjetil proj == tipo
+    then proj { duracaoProjetil = 2 * duracaoProjetil proj } : resto
+    else proj : dobraDuracao tipo resto
 
 
+combinaDuracaoProjetil :: TipoProjetil -> [Projetil] -> [Projetil]
+combinaDuracaoProjetil tipo projeteis =
+  let (mesmoTipo, outros) = separaTipo tipo projeteis
+      duracaoTotal = sum (map duracaoProjetil mesmoTipo)
+  in if null mesmoTipo
+        then outros
+        else Projetil tipo duracaoTotal : outros
+
+-- Função auxiliar para separar projéteis de um tipo específico
+separaTipo :: TipoProjetil -> [Projetil] -> ([Projetil], [Projetil])
+separaTipo _ [] = ([], [])
+separaTipo tipo (proj:resto)
+  | tipoProjetil proj == tipo = let (iguais, diferentes) = separaTipo tipo resto
+                                in (proj:iguais, diferentes)
+  | otherwise = let (iguais, diferentes) = separaTipo tipo resto
+                in (iguais, proj:diferentes)
 
 
-
+atualizaSinergia :: Projetil -> [Projetil] -> [Projetil]
+atualizaSinergia projTorre projAtivos
+  | existe Fogo projAtivos && existe Gelo projAtivos =
+      removeTipo Fogo (removeTipo Gelo projAtivos) -- Regra i
+  | existe Fogo projAtivos && existe Resina projAtivos =
+      dobraDuracao Fogo (removeTipo Resina projAtivos) -- Regra ii
+  | otherwise =
+      let tipo = tipoProjetil projTorre
+      in combinaDuracaoProjetil tipo (projTorre : projAtivos) -- Regra iii e iv
 
 
 
