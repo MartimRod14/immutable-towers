@@ -195,3 +195,32 @@ validaTorres mapa torres =
   validaRajadaTorres torres && 
   validaCicloTorres torres &&
   validaSobreposicaoTorres torres 
+
+-- Verifica se a base está colocada sobre Terra
+validaBaseSobreTerra :: Mapa -> Base -> Bool
+validaBaseSobreTerra mapa base =
+  let (x,y) = posicaoBase base
+      linha = floor y
+      coluna = floor x
+  in posicaoValida mapa linha coluna && mapa !! linha !! coluna == Terra
+
+-- Verifica se a base não tem créditos negativos
+validaBaseCredito :: Base -> Bool
+validaBaseCredito base = creditosBase base >= 0 
+
+-- Verifica se a base não está sobreposta a nenhuma torre ou portal
+validaSobreposicaoBase :: Base -> [Torre] -> [Portal] -> Bool
+validaSobreposicaoBase base torres portais =
+  let posBase = posicaoBase base
+  in all (\torre -> posicaoTorre torre /= posBase) torres &&
+     all (\portal -> posicaoPortal portal /= posBase) portais
+
+-- Valida todos os critérios relacionados à base
+-- 1. Está colocada sobre Terra.
+-- 2. Não tem crédito negativo.
+-- 3. Não está sobreposta a nenhuma torre ou portal.
+validaBase :: Mapa -> Base -> [Torre] -> [Portal] -> Bool
+validaBase mapa base torres portais =
+  validaBaseSobreTerra mapa base &&
+  validaBaseCredito base &&
+  validaSobreposicaoBase base torres portais

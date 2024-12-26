@@ -121,7 +121,7 @@ testesTarefa1 =
         "Inimigo com projéteis duplicados" ~: False ~=? validaProjeteisInimigo [inimigoComProjeteisDuplicados],
         "Inimigo com projéteis inválidos (Fogo e Resina)" ~: False ~=? validaProjeteisInimigo [inimigoComFogoEResina]
 
-            -- Testes para torres
+        -- Testes para torres
         "Torres sobre relva válidas" ~: True ~=? validaTorresSobreRelva mapaValido [torre1],
         "Torre fora de relva" ~: False ~=? validaTorresSobreRelva mapaValido [torreForaDeRelva],
 
@@ -139,5 +139,22 @@ testesTarefa1 =
 
         "Torres válidas no mapa" ~: True ~=? validaTorres mapaValido [torre1, torre2],
         "Torres inválidas no mapa (uma fora de relva)" ~: False ~=? validaTorres mapaValido [torre1, torreForaDeRelva]
+
+        -- Testes para base
+        "Base sobre Terra válida" ~: True ~=? validaBaseSobreTerra mapaValido baseValida,
+        "Base sobre Água inválida" ~: False ~=? validaBaseSobreTerra mapaInvalido baseValida,
+
+        "Base com créditos válidos" ~: True ~=? validaBaseCredito baseValida,
+        "Base com crédito negativo" ~: False ~=? validaBaseCredito baseInvalida { creditosBase = -10 },
+        
+        "Base não sobreposta a torre ou portal" ~: True ~=? validaSobreposicaoBase baseValida [torre1] [portal1],
+        "Base sobreposta a torre" ~: False ~=? validaSobreposicaoBase baseValida [torre1 { posicaoTorre = posicaoBase baseValida }] [portal1],
+        "Base sobreposta a portal" ~: False ~=? validaSobreposicaoBase baseValida [torre1] [portal1 { posicaoPortal = posicaoBase baseValida }],
+
+        "Base válida no mapa" ~: True ~=? validaBase mapaValido baseValida [torre1] [portal1],
+        "Base inválida por estar sobre Água" ~: False ~=? validaBase mapaInvalido baseValida [torre1] [portal1],
+        "Base inválida por crédito negativo" ~: False ~=? validaBase mapaValido baseInvalida { creditosBase = -10 } [torre1] [portal1],
+        "Base inválida por sobreposição com torre" ~: False ~=? validaBase mapaValido baseValida [torre1 { posicaoTorre = posicaoBase baseValida }] [portal1],
+        "Base inválida por sobreposição com portal" ~: False ~=? validaBase mapaValido baseValida [torre1] [portal1 { posicaoPortal = posicaoBase baseValida }]
 
       ]
