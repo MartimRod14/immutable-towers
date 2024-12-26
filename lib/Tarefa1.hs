@@ -152,3 +152,46 @@ validaInimigos mapa posPortal torres inimigosEmJogo inimigosPorLancar =
   validaInimigosSemSobreposicao torres inimigosEmJogo &&
   validaVelocidadeInimigos (inimigosEmJogo ++ inimigosPorLancar) &&
   validaProjeteisInimigo (inimigosEmJogo ++ inimigosPorLancar)
+
+
+-- Verifica se todas as torres estão posicionadas sobre terrenos do tipo Relva
+validaTorresSobreRelva :: Mapa -> [Torre] -> Bool 
+validaTorresSobreRelva mapa = 
+  all (\torre -> 
+        let (x,y) = posicaoTorre torre 
+            linha = floor y 
+            coluna = floor x
+        in posicaoValida mapa linha coluna && mapa !! linha !! coluna == Relva)
+
+-- Verifica se todas as torres têm um alcance positivo.
+validaAlcanceTorres :: [Torre] -> Bool 
+validaAlcanceTorres = all (\torre -> alcanceTorre torre > 0)
+
+-- Verifica se todas as torres têm uma rajada com valor positivo.
+validaRajadaTorres :: [Torre] -> Bool 
+validaRajadaTorres = all (\torre -> rajadaTorre torre > 0)
+
+-- Verifica se todas as torres têm um ciclo com valor não negativo.
+validaCicloTorres :: [Torre] -> Bool 
+validaCicloTorres = all (\torre -> cicloTorre torre >= 0)
+
+-- Verifica se não há torres sobrepostas (posições duplicadas).
+validaSobreposicaoTorres :: [Torre] -> Bool 
+validaSobreposicaoTorres torres = 
+  let posicoes = map posicaoTorre torres 
+  in length posicoes == length (nub posicoes)
+
+-- Critérios para Torres
+-- 1. Torres devem estar posicionadas sobre relva.
+-- 2. O alcance da torre deve ser um valor positivo.
+-- 3. A rajada deve ser um valor positivo.
+-- 4. O ciclo deve ser um valor não negativo.
+-- 5. Torres não podem estar sobrepostas umas às outras.
+
+validaTorres :: Mapa -> [Torre] -> Bool 
+validaTorres mapa torres =
+  validaTorresSobreRelva mapa torres &&
+  validaAlcanceTorres torres &&
+  validaRajadaTorres torres && 
+  validaCicloTorres torres &&
+  validaSobreposicaoTorres torres 

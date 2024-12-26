@@ -2,7 +2,7 @@ module Tarefa1Spec (testesTarefa1) where
 
 import Test.HUnit
 import LI12425
-import Tarefa1 (validaPortais, validaInimigosPorLancar, validaInimigosSobreTerra, validaVelocidadeInimigos, validaProjeteisInimigo)
+import Tarefa1 
 
 -- Exemplos de mapas
 mapaValido :: Mapa
@@ -60,6 +60,38 @@ inimigoForaDeTerra = Inimigo (1.5, 1.5) Sul 10 1 1 5 []
 inimigoVelocidadeNegativa :: Inimigo
 inimigoVelocidadeNegativa = Inimigo (0.5, 0.5) Norte 10 (-1) 1 5 []
 
+-- Torre válida
+torre1 :: Torre
+torre1 = Torre {posicaoTorre = (1.5, 1.5), danoTorre = 10, alcanceTorre = 1, rajadaTorre = 1, cicloTorre = 1, tempoTorre = 0, projetilTorre = Projetil Fogo (Finita 5)}
+
+-- Outra torre válida, em relva e não sobreposta
+torre2 :: Torre
+torre2 = Torre {posicaoTorre = (0.5, 0.5), danoTorre = 15, alcanceTorre = 2, rajadaTorre = 2, cicloTorre = 2, tempoTorre = 0, projetilTorre = Projetil Gelo (Finita 3)}
+
+-- Torre fora de terreno de relva
+torreForaDeRelva :: Torre
+torreForaDeRelva = Torre {posicaoTorre = (1.5, 0.5), danoTorre = 10, alcanceTorre = 1, rajadaTorre = 1, cicloTorre = 1, tempoTorre = 0, projetilTorre = Projetil Fogo (Finita 5)}
+
+-- Torre com alcance zero
+torreAlcanceZero :: Torre
+torreAlcanceZero = Torre {posicaoTorre = (1.5, 1.5), danoTorre = 10, alcanceTorre = 0, rajadaTorre = 1, cicloTorre = 1, tempoTorre = 0, projetilTorre = Projetil Fogo (Finita 5)}
+
+-- Torre com rajada zero
+torreRajadaZero :: Torre
+torreRajadaZero = Torre {posicaoTorre = (1.5, 1.5), danoTorre = 10, alcanceTorre = 1, rajadaTorre = 0, cicloTorre = 1, tempoTorre = 0, projetilTorre = Projetil Fogo (Finita 5)}
+
+-- Torre com ciclo negativo
+torreCicloNegativo :: Torre
+torreCicloNegativo = Torre {posicaoTorre = (1.5, 1.5), danoTorre = 10, alcanceTorre = 1, rajadaTorre = 1, cicloTorre = -1, tempoTorre = 0, projetilTorre = Projetil Fogo (Finita 5)}
+
+-- Torres sobrepostas
+torresSobrepostas :: [Torre]
+torresSobrepostas =
+  [ Torre {posicaoTorre = (1.5, 1.5), danoTorre = 10, alcanceTorre = 1, rajadaTorre = 1, cicloTorre = 1, tempoTorre = 0, projetilTorre = Projetil Fogo (Finita 5)},
+    Torre {posicaoTorre = (1.5, 1.5), danoTorre = 15, alcanceTorre = 2, rajadaTorre = 2, cicloTorre = 2, tempoTorre = 0, projetilTorre = Projetil Gelo (Finita 3)}
+  ]
+
+
 -- Suite de testes
 testesTarefa1 :: Test
 testesTarefa1 =
@@ -68,19 +100,44 @@ testesTarefa1 =
       [ -- Testes para portais
         "Portal sobre terra válido" ~: True ~=? validaPortais mapaValido (posicaoBase baseValida) [torre1] [portal1],
         "Portal não sobre terra" ~: False ~=? validaPortais mapaInvalido (posicaoBase baseValida) [torre1] [portalInvalido],
+        
         "Portal ligado à base" ~: True ~=? validaPortais mapaValido (posicaoBase baseValida) [torre1] [portal1],
         "Portal não ligado à base" ~: False ~=? validaPortais mapaInvalido (posicaoBase baseValida) [torre1] [portal2],
+        
         "Portal sobreposto à base" ~: False ~=? validaPortais mapaValido (posicaoBase baseInvalida) [torre1] [portal1],
         "Portal sobreposto à torre" ~: False ~=? validaPortais mapaValido (posicaoBase baseValida) [torreSobrePortal] [portal1],
 
         -- Testes para inimigos
         "Inimigo por lançar válido" ~: True ~=? validaInimigosPorLancar (0.5, 0.5) [inimigoValido1],
         "Inimigo por lançar inválido (posição diferente do portal)" ~: False ~=? validaInimigosPorLancar (1.5, 0.5) [inimigoValido1],
+        
         "Inimigo válido sobre terra" ~: True ~=? validaInimigosSobreTerra mapaValido [inimigoValido1],
         "Inimigo fora de terra" ~: False ~=? validaInimigosSobreTerra mapaInvalido [inimigoForaDeTerra],
+        
         "Inimigo com velocidade positiva" ~: True ~=? validaVelocidadeInimigos [inimigoValido1],
         "Inimigo com velocidade negativa" ~: False ~=? validaVelocidadeInimigos [inimigoVelocidadeNegativa],
+        
         "Inimigo com projéteis válidos" ~: True ~=? validaProjeteisInimigo [inimigoValido2],
         "Inimigo com projéteis duplicados" ~: False ~=? validaProjeteisInimigo [inimigoComProjeteisDuplicados],
         "Inimigo com projéteis inválidos (Fogo e Resina)" ~: False ~=? validaProjeteisInimigo [inimigoComFogoEResina]
+
+            -- Testes para torres
+        "Torres sobre relva válidas" ~: True ~=? validaTorresSobreRelva mapaValido [torre1],
+        "Torre fora de relva" ~: False ~=? validaTorresSobreRelva mapaValido [torreForaDeRelva],
+
+        "Torre com alcance positivo" ~: True ~=? validaAlcanceTorres [torre1],
+        "Torre com alcance zero" ~: False ~=? validaAlcanceTorres [torreAlcanceZero],
+
+        "Torre com rajada positiva" ~: True ~=? validaRajadaTorres [torre1],
+        "Torre com rajada zero" ~: False ~=? validaRajadaTorres [torreRajadaZero],
+
+        "Torre com ciclo não negativo" ~: True ~=? validaCicloTorres [torre1],
+        "Torre com ciclo negativo" ~: False ~=? validaCicloTorres [torreCicloNegativo],
+
+        "Torres não sobrepostas" ~: True ~=? validaSobreposicaoTorres [torre1, torre2],
+        "Torres sobrepostas" ~: False ~=? validaSobreposicaoTorres torresSobrepostas,
+
+        "Torres válidas no mapa" ~: True ~=? validaTorres mapaValido [torre1, torre2],
+        "Torres inválidas no mapa (uma fora de relva)" ~: False ~=? validaTorres mapaValido [torre1, torreForaDeRelva]
+
       ]
