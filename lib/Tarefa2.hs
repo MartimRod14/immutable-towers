@@ -131,9 +131,27 @@ atualizaSinergia projTorre projAtivos
 
 
 
--- | Ativa um efeito num inimigo ao ser atingido
+-- | Ativa o próximo inimigo a ser lançado por um portal
 ativaInimigo :: Portal -> [Inimigo] -> (Portal, [Inimigo])
-ativaInimigo = undefined
+ativaInimigo portal inimigosAtivos = 
+  let ondas = ondasPortal portal 
+  in if null ondas 
+       then (portal, inimigosAtivos) -- se não há ondas, retorna o portal como está
+       else 
+        let primeiraOnda = head ondas 
+            restoOndas = tail ondas 
+            inimigosDaOnda = inimigosOnda primeiraOnda 
+        in if null inimigosDaOnda
+              then -- Se a primeira onda está vazia, removemos a onda
+                let novoPortal = portal { ondasPortal = restoOndas }
+                in (novoPortal, inimigosAtivos)
+              else -- Caso contrário, movemos o primeiro inimigo
+                let inimigoParaMover = head inimigosDaOnda
+                    restoInimigosDaOnda = tail inimigosDaOnda
+                    novaOnda = primeiraOnda { inimigosOnda = restoInimigosDaOnda }
+                    novoPortal = portal { ondasPortal = novaOnda : restoOndas }
+                    novosInimigosAtivos = inimigoParaMover : inimigosAtivos
+                in (novoPortal, novosInimigosAtivos)
 
 -- | Verifica se o jogo terminou (o jogador ganhou ou perdeu)
 terminouJogo :: Jogo -> Bool
