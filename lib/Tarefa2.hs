@@ -12,8 +12,9 @@ module Tarefa2 where
 import LI12425
 
 -- Função auxiliar utilizada para calcular a distância entre dois pontos
-distancia :: Posicao -> Posicao -> Float
-distancia (x1, y1) (x2, y2) = sqrt ((x2 - x1)^2 + (y2 - y1)^2)
+distancia :: (Floating a) => (a, a) -> (a, a) -> a
+distancia (x1, y1) (x2, y2) = sqrt (((x2 - x1) ** 2) + ((y2 - y1) ** 2))
+
 
 -- | Identifica os inimigos que estão no alcance de uma torre
 inimigosNoAlcance :: Torre -> [Inimigo] -> [Inimigo]
@@ -83,25 +84,28 @@ dobraDuracao :: TipoProjetil -> [Projetil] -> [Projetil]
 dobraDuracao _ [] = []
 dobraDuracao tipo (proj:resto) =
   if tipoProjetil proj == tipo
-    then proj { duracaoProjetil = 2*duracaoProjetil proj } : resto
+    then proj { duracaoProjetil = case duracaoProjetil proj of
+                                    Finita d -> Finita (2 * d)
+                                    _        -> duracaoProjetil proj } : resto
     else proj : dobraDuracao tipo resto
 
-
--- dobraDuracao :: TipoProjetil -> [Projetil] -> [Projetil]
-dobraDuracao _ [] = []
-dobraDuracao tipo (proj:resto) =
-  if tipoProjetil proj == tipo
-    then proj { duracaoProjetil = 2 * duracaoProjetil proj } : resto
-    else proj : dobraDuracao tipo resto
 
 
 combinaDuracaoProjetil :: TipoProjetil -> [Projetil] -> [Projetil]
 combinaDuracaoProjetil tipo projeteis =
   let (mesmoTipo, outros) = separaTipo tipo projeteis
-      duracaoTotal = sum (map duracaoProjetil mesmoTipo)
+      duracaoTotal = foldr somaDuracao (Finita 0) (map duracaoProjetil mesmoTipo)
   in if null mesmoTipo
-        then outros
-        else Projetil tipo duracaoTotal : outros
+        then outros -- Não há projéteis do mesmo tipo
+        else Projetil tipo duracaoTotal : outros -- Combina em um único projétil
+
+
+-- Função auxiliar para somar durações
+somaDuracao :: Duracao -> Duracao -> Duracao
+somaDuracao (Finita t1) (Finita t2) = Finita (t1 + t2)
+somaDuracao Infinita _              = Infinita
+somaDuracao _ Infinita              = Infinita
+
 
 -- Função auxiliar para separar projéteis de um tipo específico
 separaTipo :: TipoProjetil -> [Projetil] -> ([Projetil], [Projetil])
@@ -121,13 +125,10 @@ atualizaSinergia projTorre projAtivos
       dobraDuracao Fogo (removeTipo Resina projAtivos) -- Regra ii
   | otherwise =
       let tipo = tipoProjetil projTorre
-      in combinaDuracaoProjetil tipo (projTorre : projAtivos) -- Regra iii e iv
-
-
-
-
-
-
+          novosProjeteis = combinaDuracaoProjetil tipo projAtivos
+      in if existe tipo projAtivos
+            then novosProjeteis -- Se já existe, não adiciona duplicado
+            else projTorre : novosProjeteis -- Adiciona o novo projétil se não existe
 
 
 

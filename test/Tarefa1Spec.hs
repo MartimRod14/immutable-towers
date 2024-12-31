@@ -38,6 +38,9 @@ baseInvalida = Base {vidaBase = 100, posicaoBase = (0.5, 0.5), creditosBase = 50
 torre1 :: Torre
 torre1 = Torre {posicaoTorre = (1.5, 1.5), danoTorre = 10, alcanceTorre = 1, rajadaTorre = 1, cicloTorre = 1, tempoTorre = 0, projetilTorre = Projetil Fogo (Finita 5)}
 
+torreRelva :: Torre
+torreRelva = Torre {posicaoTorre = (0.5, 1.5), danoTorre = 10, alcanceTorre = 1, rajadaTorre = 1, cicloTorre = 1, tempoTorre = 0, projetilTorre = Projetil Fogo (Finita 5)}
+
 torreSobrePortal :: Torre
 torreSobrePortal = Torre {posicaoTorre = (0.5, 0.5), danoTorre = 10, alcanceTorre = 1, rajadaTorre = 1, cicloTorre = 1, tempoTorre = 0, projetilTorre = Projetil Gelo (Finita 3)}
 
@@ -60,9 +63,6 @@ inimigoForaDeTerra = Inimigo (1.5, 1.5) Sul 10 1 1 5 []
 inimigoVelocidadeNegativa :: Inimigo
 inimigoVelocidadeNegativa = Inimigo (0.5, 0.5) Norte 10 (-1) 1 5 []
 
--- Torre válida
-torre1 :: Torre
-torre1 = Torre {posicaoTorre = (1.5, 1.5), danoTorre = 10, alcanceTorre = 1, rajadaTorre = 1, cicloTorre = 1, tempoTorre = 0, projetilTorre = Projetil Fogo (Finita 5)}
 
 -- Outra torre válida, em relva e não sobreposta
 torre2 :: Torre
@@ -119,10 +119,10 @@ testesTarefa1 =
         
         "Inimigo com projéteis válidos" ~: True ~=? validaProjeteisInimigo [inimigoValido2],
         "Inimigo com projéteis duplicados" ~: False ~=? validaProjeteisInimigo [inimigoComProjeteisDuplicados],
-        "Inimigo com projéteis inválidos (Fogo e Resina)" ~: False ~=? validaProjeteisInimigo [inimigoComFogoEResina]
+        "Inimigo com projéteis inválidos (Fogo e Resina)" ~: False ~=? validaProjeteisInimigo [inimigoComFogoEResina],
 
         -- Testes para torres
-        "Torres sobre relva válidas" ~: True ~=? validaTorresSobreRelva mapaValido [torre1],
+        "Torres sobre relva válidas" ~: True ~=? validaTorresSobreRelva mapaValido [torreRelva],
         "Torre fora de relva" ~: False ~=? validaTorresSobreRelva mapaValido [torreForaDeRelva],
 
         "Torre com alcance positivo" ~: True ~=? validaAlcanceTorres [torre1],
@@ -137,8 +137,8 @@ testesTarefa1 =
         "Torres não sobrepostas" ~: True ~=? validaSobreposicaoTorres [torre1, torre2],
         "Torres sobrepostas" ~: False ~=? validaSobreposicaoTorres torresSobrepostas,
 
-        "Torres válidas no mapa" ~: True ~=? validaTorres mapaValido [torre1, torre2],
-        "Torres inválidas no mapa (uma fora de relva)" ~: False ~=? validaTorres mapaValido [torre1, torreForaDeRelva]
+        "Torres válidas no mapa" ~: True ~=? validaTorres mapaValido [torreRelva],
+        "Torres inválidas no mapa (uma fora de relva)" ~: False ~=? validaTorres mapaValido [torre1, torreForaDeRelva],
 
         -- Testes para base
         "Base sobre Terra válida" ~: True ~=? validaBaseSobreTerra mapaValido baseValida,
@@ -158,3 +158,4 @@ testesTarefa1 =
         "Base inválida por sobreposição com portal" ~: False ~=? validaBase mapaValido baseValida [torre1] [portal1 { posicaoPortal = posicaoBase baseValida }]
 
       ]
+
