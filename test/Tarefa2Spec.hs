@@ -27,6 +27,39 @@ torre3, torre2 :: Torre
 torre3 = Torre { posicaoTorre = posicao1, danoTorre = 20, alcanceTorre = 5, rajadaTorre = 1, cicloTorre = 1, tempoTorre = 0, projetilTorre = projFogo }
 torre2 = Torre { posicaoTorre = posicao1, danoTorre = 15, alcanceTorre = 2, rajadaTorre = 1, cicloTorre = 1, tempoTorre = 0, projetilTorre = projGelo }
 
+-- Exemplos de jogos
+jogoVitoria, jogoDerrota, jogoContinua :: Jogo
+
+-- Exemplo de vitória: Sem inimigos ativos ou por lançar e base com vida positiva
+jogoVitoria = Jogo
+  { baseJogo = Base { vidaBase = 100, posicaoBase = (1, 1), creditosBase = 50 }
+  , portaisJogo = [Portal { posicaoPortal = (0.5, 0.5), ondasPortal = [Onda { inimigosOnda = [], cicloOnda = 0, tempoOnda= 0, entradaOnda = 0 }] }]
+  , torresJogo = []
+  , mapaJogo = [[Relva, Terra], [Agua, Relva]]
+  , inimigosJogo = []
+  , lojaJogo = []
+  }
+
+-- Exemplo de derrota: Vida da base igual ou menor que 0
+jogoDerrota = Jogo
+  { baseJogo = Base { vidaBase = 0, posicaoBase = (1, 1), creditosBase = 50 }
+  , portaisJogo = [Portal { posicaoPortal = (0.5, 0.5), ondasPortal = [Onda { inimigosOnda = [], cicloOnda = 0, tempoOnda= 0, entradaOnda = 0 }] }]
+  , torresJogo = []
+  , mapaJogo = [[Relva, Terra], [Agua, Relva]]
+  , inimigosJogo = [Inimigo { posicaoInimigo = (0.5, 0.5), direcaoInimigo = Norte, vidaInimigo = 10, velocidadeInimigo = 1, ataqueInimigo = 5, butimInimigo = 10, projeteisInimigo = [] }]
+  , lojaJogo = []
+  }
+
+-- Exemplo de jogo em progresso: Inimigos ativos e base com vida positiva
+jogoContinua = Jogo
+  { baseJogo = Base { vidaBase = 100, posicaoBase = (1, 1), creditosBase = 50 }
+  , portaisJogo = [Portal { posicaoPortal = (0.5, 0.5), ondasPortal = [Onda { inimigosOnda = [Inimigo { posicaoInimigo = (0.5, 0.5), direcaoInimigo = Norte, vidaInimigo = 10, velocidadeInimigo = 1, ataqueInimigo = 5, butimInimigo = 10, projeteisInimigo = [] }], cicloOnda = 0, tempoOnda= 0, entradaOnda = 0 }] }]
+  , torresJogo = []
+  , mapaJogo = [[Relva, Terra], [Agua, Relva]]
+  , inimigosJogo = [Inimigo { posicaoInimigo = (1.0, 1.0), direcaoInimigo = Norte, vidaInimigo = 10, velocidadeInimigo = 1, ataqueInimigo = 5, butimInimigo = 10, projeteisInimigo = [] }]
+  , lojaJogo = []
+  }
+
 
 -- Testes
 testesTarefa2 :: Test
@@ -62,6 +95,22 @@ testesTarefa2 = TestLabel "Testes Tarefa 2" $
 
       -- Testes para atualizaSinergia
       "Regra i: Remove Fogo e Gelo" ~: [] ~=? atualizaSinergia projFogo [projFogo, projGelo],
-      "Regra ii: Remove Resina e dobra Fogo" ~: [projFogo { duracaoProjetil = Finita 10 }] ~=? atualizaSinergia projFogo [projFogo, projResina]
+      "Regra ii: Remove Resina e dobra Fogo" ~: [projFogo { duracaoProjetil = Finita 10 }] ~=? atualizaSinergia projFogo [projFogo, projResina],
       -- (por resolver) "Regra iii/iv: Adiciona novo projétil" ~: sortBy comparaProjetil [projFogo, projGelo] ~=? sortBy comparaProjetil (atualizaSinergia projGelo [projFogo])
+    
+      -- Testes para terminouJogo
+      "Jogo terminou com vitória" ~: True ~=? terminouJogo jogoVitoria,
+      "Jogo terminou com derrota" ~: True ~=? terminouJogo jogoDerrota,
+      "Jogo ainda em progresso" ~: False ~=? terminouJogo jogoContinua,
+
+      -- Testes para ganhouJogo
+      "Jogador ganhou o jogo" ~: True ~=? ganhouJogo jogoVitoria,
+      "Jogador não ganhou o jogo (continua)" ~: False ~=? ganhouJogo jogoContinua,
+      "Jogador não ganhou o jogo (derrota)" ~: False ~=? ganhouJogo jogoDerrota,
+
+      -- Testes para perdeuJogo
+      "Jogador perdeu o jogo" ~: True ~=? perdeuJogo jogoDerrota,
+      "Jogador não perdeu o jogo (continua)" ~: False ~=? perdeuJogo jogoContinua,
+      "Jogador não perdeu o jogo (vitória)" ~: False ~=? perdeuJogo jogoVitoria
+
     ]

@@ -156,12 +156,15 @@ ativaInimigo portal inimigosAtivos =
 
 -- | Verifica se o jogo terminou (o jogador ganhou ou perdeu)
 terminouJogo :: Jogo -> Bool
-terminouJogo = undefined
+terminouJogo jogo = ganhouJogo jogo || perdeuJogo jogo
 
 -- | Verifica se o jogador ganhou o jogo
 ganhouJogo :: Jogo -> Bool
-ganhouJogo = undefined
+ganhouJogo jogo = 
+  null (inimigosJogo jogo) && -- sem inimigos ativos 
+  all (null . inimigosOnda) (concatMap ondasPortal (portaisJogo jogo)) && -- sem inimigos por lançar
+  vidaBase (baseJogo jogo) > 0 -- vida de base positiva
 
 -- | Verifica se o jogador perdeu o jogo
 perdeuJogo :: Jogo -> Bool
-perdeuJogo = undefined
+perdeuJogo jogo = vidaBase (baseJogo jogo) <= 0 -- base sem vida
