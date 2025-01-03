@@ -29,9 +29,9 @@ inimigoC = Inimigo
   }
 
 -- Exemplos de Portais e Ondas
-ondaA, ondaB :: Onda
-ondaA = Onda [inimigoA, inimigoB] 3 1 0
-ondaB = Onda [inimigoC] 2 2 1
+--ondaA, ondaB :: Onda
+--ondaA = Onda [inimigoA, inimigoB] 3 1 0
+--ondaB = Onda [inimigoC] 2 2 1
 
 -- Portais de teste
 portalA, portalB :: Portal
@@ -129,17 +129,47 @@ testAtualizaJogo =
     test
       [ "Sem alterações com tempo 0" ~:
             let jogoEsperado = jogoInicial
-                    { torresJogo = map (\t -> t { tempoTorre = 3.0 }) (torresJogo jogoInicial)
-                    , inimigosJogo = map (\i -> i { vidaInimigo = 70.0, projeteisInimigo = [Projetil {tipoProjetil = Resina, duracaoProjetil = Finita 4.0}, Projetil {tipoProjetil = Fogo, duracaoProjetil = Finita 3.0}] }) (inimigosJogo jogoInicial)
+                    { torresJogo = [torreA {tempoTorre = 3.0}, torreB {tempoTorre = 0.0}, torreC {tempoTorre = 2.0}],
+                      inimigosJogo = [inimigoA {vidaInimigo = 70.0, projeteisInimigo = [Projetil Resina (Finita 4.0), Projetil Fogo (Finita 3.0)]},
+                                      inimigoB {vidaInimigo = 80.0},
+                                      inimigoD {vidaInimigo = 120.0}]
                     }
             in jogoEsperado ~=? atualizaJogo 0 jogoInicial,
+          
 
         "Atualizações com tempo 1" ~:
             let jogoEsperado = jogoInicial
-                    { torresJogo = map (\t -> t { tempoTorre = if tempoTorre t + cicloTorre t >= 1 then 0 else tempoTorre t + cicloTorre t }) (torresJogo jogoInicial)
-                    , inimigosJogo = map (\i -> i { vidaInimigo = 69.0, posicaoInimigo = (if posicaoInimigo i == (3.0, 4.0) then (3.0, 4.7) else posicaoInimigo i) }) (inimigosJogo jogoInicial)
+                    { torresJogo = [torreA {tempoTorre = 3.0}, torreB {tempoTorre = 0.0}, torreC {tempoTorre = 2.0}],
+                      inimigosJogo = [inimigoA {posicaoInimigo = (3.0, 4.7), vidaInimigo = 69.0, projeteisInimigo = [Projetil Resina (Finita 4.0), Projetil Fogo (Finita 3.0)]},
+                                      inimigoB {posicaoInimigo = (6.5, 6.0), vidaInimigo = 80.0},
+                                      inimigoD {posicaoInimigo = (7.0, 7.2), vidaInimigo = 120.0}]
                     }
             in jogoEsperado ~=? atualizaJogo 1 jogoInicial
+      ]
+
+
+testAtualizaPortais :: Test
+testAtualizaPortais =
+  TestLabel "Testes Atualiza Portais" $
+    test
+      [ "Sem lançamento de inimigos (ciclo não atingido)" ~:
+            let portalEsperado = portalInativo { ondasPortal = [ondaNaoAtiva { tempoOnda = 2.0, entradaOnda = 0.0, inimigosOnda = [] }] }
+                inimigosEsperados = inimigosJogo jogoInicial ++ 
+                                    [Inimigo { posicaoInimigo = (5.0,6.0), 
+                                              direcaoInimigo = Este, 
+                                              vidaInimigo = 80.0, 
+                                              velocidadeInimigo = 1.5, 
+                                              ataqueInimigo = 15.0, 
+                                              butimInimigo = 10, 
+                                              projeteisInimigo = [] }]
+            in ([portalEsperado], inimigosEsperados) ~=? atualizaPortais 1 [portalInativo] (inimigosJogo jogoInicial),
+
+
+        "Lança inimigos ativos de portalAtivo" ~:
+            let portalEsperado = portalAtivo { ondasPortal = [ondaAtiva { inimigosOnda = [], tempoOnda = 2.0, entradaOnda = -1.0 }] }
+                inimigosEsperados = [inimigoA]
+            in ([portalEsperado], inimigosEsperados) ~=? atualizaPortais 1 [portalAtivo] []
+
       ]
   where
     jogoEsperado =
@@ -149,26 +179,6 @@ testAtualizaJogo =
           baseJogo = baseTeste {creditosBase = 70} -- Butim de inimigoD somado
         }
 
--- Testes para atualizaPortais
-testAtualizaPortais :: Test
-testAtualizaPortais =
-  TestLabel "Testes Atualiza Portais" $
-    test
-      [ -- Teste 1: Sem lançamento de inimigos
-        "Sem lançamento de inimigos (ciclo não atingido)" ~:
-            let portalEsperado = portalInativo { ondasPortal = [ondaNaoAtiva { tempoOnda = 2.0, entradaOnda = 0.0, inimigosOnda = [] }] }
-                inimigosEsperados = inimigosJogo jogoInicial ++ [Inimigo { posicaoInimigo = (5.0, 6.0), vidaInimigo = 80.0, velocidadeInimigo = 1.5, ataqueInimigo = 15.0, butimInimigo = 10, projeteisInimigo = [] }]
-            in ([portalEsperado], inimigosEsperados) ~=? atualizaPortais 1 [portalInativo] (inimigosJogo jogoInicial),
-        
-        -- Teste 2: Lançamento de inimigos
-        "Lança inimigos ativos de portalAtivo" ~:
-            ([portalAtivo
-                { ondasPortal = [ondaAtiva { inimigosOnda = [], tempoOnda = 2.0, entradaOnda = -1.0 }] }],
-            [inimigoA])
-           ~=? atualizaPortais 1 [portalAtivo] []
-
-
-      ]
 
 
 -- Testes para aplicaMovimentoInimigo
