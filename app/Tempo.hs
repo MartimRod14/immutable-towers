@@ -1,7 +1,9 @@
 module Tempo where
 
-import ImmutableTowers
-
+import ImmutableTowers (ImmutableTowers (..), EstadoJogo(..))
+import LI12425 (Tempo) 
 
 reageTempo :: Tempo -> ImmutableTowers -> ImmutableTowers
-reageTempo _ it = it
+reageTempo _ it 
+    | estadoJogo it == Jogo = it 
+    | otherwise = it

@@ -1,7 +1,71 @@
 module Desenhar where
 
+import LI12425 (Mapa, Terreno(..))
 import Graphics.Gloss
-import ImmutableTowers
+import ImmutableTowers (ImmutableTowers (..), EstadoJogo(..), exemploMapa)
 
-desenha :: ImmutableTowers -> Picture
-desenha _ = Translate (-450) 0 $ Scale 0.5 0.5 $ Text "Welcome to Immutable Towers!"
+
+data NomeImagem = RelvaImagem | TerraImagem | AguaImagem deriving (Eq, Ord, Show)
+
+-- Função para carregar as imagens
+loadImagens :: IO [(Terreno, Picture)]
+loadImagens = do
+    imgRelva <- loadBMP "assets/relva.bmp"
+    imgTerra <- loadBMP "assets/terra.bmp"
+    imgAgua <- loadBMP "assets/agua.bmp"
+    return [(Relva, imgRelva), (Terra, imgTerra), (Agua, imgAgua)]
+
+desenha :: [(Terreno, Picture)] -> ImmutableTowers -> Picture
+desenha imagens it = case estadoJogo it of 
+    Menu -> desenhaMenu
+    Jogo -> desenhaJogo imagens it 
+    Fim venceu -> desenhaFim venceu
+
+
+desenhaMenu :: Picture
+desenhaMenu = Pictures
+    [ Translate (-200) 100 $ Scale 0.5 0.5 $ Text "Immutable Towers",
+      Translate (-200) (-50) $ Scale 0.3 0.3 $ Text "Pressione ENTER para Iniciar",
+      Translate (-200) (-100) $ Scale 0.3 0.3 $ Text "Pressione ESC para Sair"
+    ]
+
+desenhaJogo :: [(Terreno, Picture)] -> ImmutableTowers -> Picture
+desenhaJogo imagens it = Pictures
+  [ desenhaMapa (mapa it) imagens,
+    Translate (-100) 400 (Scale 0.2 0.2 (Text "Bem-vindo ao Jogo!"))
+  ]
+
+
+desenhaFim :: Bool -> Picture 
+desenhaFim venceu 
+    | venceu = Translate (-200) 0 $ Scale 0.5 0.5 $ Text "Você Venceu! Parabéns!"
+    | otherwise = Translate (-200) 0 $ Scale 0.5 0.5 $ Text "Você perdeu! Tente novamente!"
+
+tamanhoBloco :: Float 
+tamanhoBloco = 75
+
+desenhaMapa :: Mapa -> [(Terreno, Picture)] -> Picture
+desenhaMapa mapa imagens = Pictures $ concatMap (desenhaLinha imagens) (zip [0..] mapa)
+
+
+desenhaLinha :: [(Terreno, Picture)] -> (Int, [Terreno]) -> [Picture]
+desenhaLinha imagens (linha, terrenos) = 
+    [ Translate colunaPos linhaPos (desenhaTerreno imagens terreno)
+    | (coluna, terreno) <- zip [0..] terrenos
+    , let colunaPos = fromIntegral coluna * tamanhoBloco - 150
+          linhaPos = 150 - fromIntegral linha * tamanhoBloco
+    ]
+
+
+-- Função que desenha um bloco específico usando as imagens carregadas
+desenhaTerreno :: [(Terreno, Picture)] -> Terreno -> Picture
+desenhaTerreno imagens terreno =
+    case lookup terreno imagens of
+        Just imagem -> imagem
+        Nothing -> Blank 
+
+-- Busca a imagem correspondente ao tipo de terreno
+buscaImagem :: NomeImagem -> [(NomeImagem, Picture)] -> Picture
+buscaImagem nome imgs = case lookup nome imgs of
+  Just img -> img
+  Nothing  -> Blank

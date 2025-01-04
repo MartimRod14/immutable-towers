@@ -1,5 +1,6 @@
 module Main where
 
+import LI12425 (Mapa, Terreno(..))
 import Desenhar
 import Eventos
 import Graphics.Gloss
@@ -17,8 +18,7 @@ fr = 60
 
 main :: IO ()
 main = do
-  putStrLn "Hello from Immutable Towers!"
-
-  play janela fundo fr it desenha reageEventos reageTempo
-  where
-    it = ImmutableTowers {}
+    putStrLn "Hello from Immutable Towers!"
+    imagens <- loadImagens
+    let it = ImmutableTowers { estadoJogo = Menu, mapa = exemploMapa }
+    play janela fundo fr it (desenha imagens) reageEventos reageTempo
