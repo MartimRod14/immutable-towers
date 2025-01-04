@@ -13,8 +13,20 @@ import LI12425
 import Data.List (nub)
 
 
-validaJogo :: Jogo -> Bool 
-validaJogo = undefined
+validaJogo :: Jogo -> Bool
+validaJogo jogo =
+  let mapa = mapaJogo jogo
+      base = baseJogo jogo
+      torres = torresJogo jogo
+      portais = portaisJogo jogo
+      inimigosEmJogo = inimigosJogo jogo
+      inimigosPorLancar = concatMap inimigosOnda (concatMap ondasPortal portais)
+      posBase = posicaoBase base
+  in validaPortais mapa posBase torres portais &&
+     validaInimigos mapa posBase torres inimigosEmJogo inimigosPorLancar &&
+     validaTorres mapa torres &&
+     validaBase mapa base torres portais
+
 
 -- | Verifica se existe pelo menos um portal
 validaPortaisExistem :: [Portal] -> Bool 

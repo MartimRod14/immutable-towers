@@ -91,6 +91,71 @@ torresSobrepostas =
     Torre {posicaoTorre = (1.5, 1.5), danoTorre = 15, alcanceTorre = 2, rajadaTorre = 2, cicloTorre = 2, tempoTorre = 0, projetilTorre = Projetil Gelo (Finita 3)}
   ]
 
+-- Exemplos de jogos
+jogoValido :: Jogo
+jogoValido = Jogo
+  { mapaJogo = mapaValido,
+    baseJogo = baseValida,
+    torresJogo = [torreRelva],
+    portaisJogo = [portal1],
+    inimigosJogo = [inimigoValido1],
+    lojaJogo = []
+  }
+
+jogoInvalidoMapa :: Jogo
+jogoInvalidoMapa = Jogo
+  { mapaJogo = mapaInvalido, -- Mapa com problemas
+    baseJogo = baseValida,
+    torresJogo = [torreRelva],
+    portaisJogo = [portal1],
+    inimigosJogo = [inimigoValido1],
+    lojaJogo = []
+  }
+
+jogoInvalidoBase :: Jogo
+jogoInvalidoBase = Jogo
+  { mapaJogo = mapaValido,
+    baseJogo = baseInvalida, -- Base sobreposta ao portal
+    torresJogo = [torreRelva],
+    portaisJogo = [portal1],
+    inimigosJogo = [inimigoValido1],
+    lojaJogo = []
+  }
+
+jogoInvalidoTorres :: Jogo
+jogoInvalidoTorres = Jogo
+  { mapaJogo = mapaValido,
+    baseJogo = baseValida,
+    torresJogo = [torreSobrePortal], -- Torre sobreposta ao portal
+    portaisJogo = [portal1],
+    inimigosJogo = [inimigoValido1],
+    lojaJogo = []
+  }
+
+
+
+-- Testes para validaJogo
+testesValidaJogo :: Test
+testesValidaJogo =
+  TestLabel "Testes Valida Jogo" $
+    test
+      [ "Jogo válido" ~: True ~=? validaJogo jogoValido,
+        "Jogo inválido por mapa" ~: False ~=? validaJogo jogoInvalidoMapa,
+        "Jogo inválido por base" ~: False ~=? validaJogo jogoInvalidoBase,
+        "Jogo inválido por torres" ~: False ~=? validaJogo jogoInvalidoTorres,
+        "Jogo inválido por inimigos" ~:
+            let jogoInvalidoInimigos = Jogo
+                  { mapaJogo = mapaValido, -- Mapa válido
+                    baseJogo = baseValida, -- Base válida
+                    torresJogo = [torreRelva], -- Torre válida
+                    portaisJogo = [portal1], -- Portal válido
+                    inimigosJogo = [inimigoForaDeTerra { posicaoInimigo = (0.5, 1.5) }], -- Posição inválida
+                    lojaJogo = [] -- Loja vazia
+                  }
+            in False ~=? validaJogo jogoInvalidoInimigos
+      ]
+
+
 
 -- Suite de testes
 testesTarefa1 :: Test
@@ -155,7 +220,9 @@ testesTarefa1 =
         "Base inválida por estar sobre Água" ~: False ~=? validaBase mapaInvalido baseValida [torre1] [portal1],
         "Base inválida por crédito negativo" ~: False ~=? validaBase mapaValido baseInvalida { creditosBase = -10 } [torre1] [portal1],
         "Base inválida por sobreposição com torre" ~: False ~=? validaBase mapaValido baseValida [torre1 { posicaoTorre = posicaoBase baseValida }] [portal1],
-        "Base inválida por sobreposição com portal" ~: False ~=? validaBase mapaValido baseValida [torre1] [portal1 { posicaoPortal = posicaoBase baseValida }]
+        "Base inválida por sobreposição com portal" ~: False ~=? validaBase mapaValido baseValida [torre1] [portal1 { posicaoPortal = posicaoBase baseValida }],
+
+        testesValidaJogo
 
       ]
 
