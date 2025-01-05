@@ -1,7 +1,8 @@
 module ImmutableTowers (
     ImmutableTowers(..),
     EstadoJogo(..),
-    exemploMapa
+    exemploMapa,
+    lojaInicial
 ) where
 
 
@@ -14,6 +15,9 @@ data EstadoJogo = Menu | Jogo | Fim Bool
 data ImmutableTowers = ImmutableTowers
   { estadoJogo :: EstadoJogo
   , mapa :: Mapa
+  , imagensCarregadas :: [(Terreno,Picture)]
+  , creditos :: Int 
+  , loja :: Loja
   }
 
 exemploMapa :: Mapa
@@ -25,4 +29,26 @@ exemploMapa =
     [Agua, Relva, Relva, Terra, Terra, Terra],
     [Relva, Relva,Relva,Relva,Relva,Relva]
   ]
+
+torreExemplo :: Torre
+torreExemplo = Torre { posicaoTorre = (0, 0), danoTorre = 10, alcanceTorre = 2, rajadaTorre = 1, cicloTorre = 2, tempoTorre = 0, projetilTorre = Projetil { tipoProjetil = Fogo, duracaoProjetil = Finita 2 } }
+
+lojaInicial :: Loja
+lojaInicial =
+  [ (100, Torre { posicaoTorre = (0, 0),
+                  danoTorre = 10,
+                  alcanceTorre = 2,
+                  rajadaTorre = 1,
+                  cicloTorre = 2,
+                  tempoTorre = 0,
+                  projetilTorre = Projetil { tipoProjetil = Fogo, duracaoProjetil = Finita 2 } }),
+    (200, Torre { posicaoTorre = (0, 0),
+                  danoTorre = 20,
+                  alcanceTorre = 3,
+                  rajadaTorre = 2,
+                  cicloTorre = 3,
+                  tempoTorre = 0,
+                  projetilTorre = Projetil { tipoProjetil = Gelo, duracaoProjetil = Finita 3 } })
+  ]
+
 
