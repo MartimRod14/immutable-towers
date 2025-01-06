@@ -186,3 +186,23 @@ type Semente = Int
 -}
 geraAleatorios :: Semente -> Int -> [Int]
 geraAleatorios s c = take c $ randoms (mkStdGen s)
+
+-- Exemplo de torres na loja
+lojaInicial :: Loja
+lojaInicial =
+  [ (100, Torre { posicaoTorre = (0, 0),
+                  danoTorre = 10,
+                  alcanceTorre = 2,
+                  rajadaTorre = 1,
+                  cicloTorre = 2,
+                  tempoTorre = 0,
+                  projetilTorre = Projetil { tipoProjetil = Fogo, duracaoProjetil = Finita 2 } }),
+    (200, Torre { posicaoTorre = (0, 0),
+                  danoTorre = 20,
+                  alcanceTorre = 3,
+                  rajadaTorre = 2,
+                  cicloTorre = 3,
+                  tempoTorre = 0,
+                  projetilTorre = Projetil { tipoProjetil = Gelo, duracaoProjetil = Finita 3 } })
+  ]
+

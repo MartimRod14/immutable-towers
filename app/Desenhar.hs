@@ -1,8 +1,8 @@
 module Desenhar where
 
-import LI12425 (Mapa, Terreno(..))
+import LI12425 (Mapa, Terreno(..), Loja, Creditos, Torre(..))
 import Graphics.Gloss
-import ImmutableTowers (ImmutableTowers (..), EstadoJogo(..), exemploMapa)
+import ImmutableTowers (ImmutableTowers (..), EstadoJogo(..))
 
 
 data NomeImagem = RelvaImagem | TerraImagem | AguaImagem deriving (Eq, Ord, Show)
@@ -32,7 +32,9 @@ desenhaMenu = Pictures
 desenhaJogo :: [(Terreno, Picture)] -> ImmutableTowers -> Picture
 desenhaJogo imagens it = Pictures
   [ desenhaMapa (mapa it) imagens,
-    Translate (-100) 400 (Scale 0.2 0.2 (Text "Bem-vindo ao Jogo!"))
+    Translate (-100) 400 (Scale 0.2 0.2 (Text "Bem-vindo ao Jogo!")),
+    Translate (-800) 300 $ Scale 0.2 0.2 $ Text ("Creditos: " ++ show (creditos it)),
+    Translate (-600) (-100) $ desenhaLoja (loja it) 
   ]
 
 
@@ -51,7 +53,7 @@ desenhaMapa mapa imagens = Pictures $ concatMap (desenhaLinha imagens) (zip [0..
 desenhaLinha :: [(Terreno, Picture)] -> (Int, [Terreno]) -> [Picture]
 desenhaLinha imagens (linha, terrenos) = 
     [ Translate colunaPos linhaPos (desenhaTerreno imagens terreno)
-    | (coluna, terreno) <- zip [0..] terrenos
+    | (coluna, terreno) <- zip ([0..] :: [Int]) terrenos
     , let colunaPos = fromIntegral coluna * tamanhoBloco - 150
           linhaPos = 150 - fromIntegral linha * tamanhoBloco
     ]
@@ -63,6 +65,14 @@ desenhaTerreno imagens terreno =
     case lookup terreno imagens of
         Just imagem -> imagem
         Nothing -> Blank 
+
+desenhaLoja :: Loja -> Picture
+desenhaLoja loja = Pictures $ 
+  zipWith desenhaItemLoja [0..] loja
+
+desenhaItemLoja :: Int -> (Creditos,Torre) -> Picture
+desenhaItemLoja idx (preco,torre) = Translate (-300) (300 - fromIntegral (-idx) * 30) $
+  Scale 0.15 0.15 $ Text ("Preco: " ++ show preco ++ " | Dano: " ++ show (danoTorre torre) ++ " | Alcance: " ++ show (alcanceTorre torre))
 
 -- Busca a imagem correspondente ao tipo de terreno
 buscaImagem :: NomeImagem -> [(NomeImagem, Picture)] -> Picture
