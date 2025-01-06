@@ -12,7 +12,7 @@ data EstadoJogo = Menu | Jogo | Fim Bool
     deriving (Eq, Show)
 
 data ImmutableTowers = ImmutableTowers
-  { estadoJogo :: EstadoJogo
+  { estadoJogo :: EstadoJogo    
   , mapa :: Mapa
   }
 

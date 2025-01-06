@@ -1,5 +1,6 @@
 module Tempo where
 
+import LI12425 
 import ImmutableTowers (ImmutableTowers (..), EstadoJogo(..))
 import LI12425 (Tempo) 
 
