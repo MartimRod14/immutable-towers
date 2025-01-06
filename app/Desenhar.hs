@@ -18,7 +18,7 @@ loadImagens = do
 desenha :: [(Terreno, Picture)] -> ImmutableTowers -> Picture
 desenha imagens it = case estadoJogo it of 
     Menu -> desenhaMenu
-    Jogo -> desenhaJogo imagens it 
+    JogoAtivo -> desenhaJogo imagens it 
     Fim venceu -> desenhaFim venceu
 
 

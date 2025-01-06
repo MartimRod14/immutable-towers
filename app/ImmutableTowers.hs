@@ -9,7 +9,7 @@ module ImmutableTowers (
 import LI12425
 import Graphics.Gloss (Picture)
 
-data EstadoJogo = Menu | Jogo | Fim Bool 
+data EstadoJogo = Menu | JogoAtivo | Fim Bool 
     deriving (Eq, Show)
 
 data ImmutableTowers = ImmutableTowers
@@ -35,14 +35,14 @@ torreExemplo = Torre { posicaoTorre = (0, 0), danoTorre = 10, alcanceTorre = 2, 
 
 lojaInicial :: Loja
 lojaInicial =
-  [ (100, Torre { posicaoTorre = (0, 0),
+  [ (50, Torre { posicaoTorre = (0, 0),
                   danoTorre = 10,
                   alcanceTorre = 2,
                   rajadaTorre = 1,
                   cicloTorre = 2,
                   tempoTorre = 0,
                   projetilTorre = Projetil { tipoProjetil = Fogo, duracaoProjetil = Finita 2 } }),
-    (200, Torre { posicaoTorre = (0, 0),
+    (100, Torre { posicaoTorre = (0, 0),
                   danoTorre = 20,
                   alcanceTorre = 3,
                   rajadaTorre = 2,

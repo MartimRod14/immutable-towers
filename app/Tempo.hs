@@ -6,5 +6,5 @@ import LI12425 (Tempo)
 
 reageTempo :: Tempo -> ImmutableTowers -> ImmutableTowers
 reageTempo _ it 
-    | estadoJogo it == Jogo = it 
+    | estadoJogo it == JogoAtivo = it 
     | otherwise = it
