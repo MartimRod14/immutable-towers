@@ -46,16 +46,22 @@ desenhaJogo imagens it = Pictures
     Translate (-100) 400 (Scale 0.2 0.2 (Text "Bem-vindo ao Jogo!")),
     Translate (-800) 300 $ Scale 0.2 0.2 $ Text ("Creditos: " ++ show (creditos it)),
     Translate (-600) (-100) $ desenhaLoja (loja it),
-    desenhaBase imagens it, 
-    maybe Blank (desenhaTorre imagens) (torreEmPosicionamento it), -- torre em posicionamento
-    Pictures (map (desenhaTorre imagens) (torres it)) -- torres já posicionadas
+    desenhaBase imagens it,
+    -- Adiciona a mensagem se uma torre está em posicionamento
+    case torreEmPosicionamento it of
+        Just _ -> Translate (-300) (-400) (Scale 0.3 0.3 (Text "Escolha um bloco para posicionar a torre!"))
+        Nothing -> Blank,
+    -- Apenas desenha as torres já posicionadas
+    Pictures (map (desenhaTorre imagens) (torres it))
   ]
+
+
 
 
 desenhaFim :: Bool -> Picture 
 desenhaFim venceu 
-    | venceu = Translate (-200) 0 $ Scale 0.5 0.5 $ Text "Você Venceu! Parabéns!"
-    | otherwise = Translate (-200) 0 $ Scale 0.5 0.5 $ Text "Você perdeu! Tente novamente!"
+    | venceu = Translate (-200) 0 $ Scale 0.5 0.5 $ Text "Voce Venceu! Parabens!"
+    | otherwise = Translate (-200) 0 $ Scale 0.5 0.5 $ Text "Voce perdeu! Tente novamente!"
 
 tamanhoBloco :: Float 
 tamanhoBloco = 75
@@ -100,9 +106,11 @@ desenhaLoja :: Loja -> Picture
 desenhaLoja loja = Pictures $ 
   zipWith desenhaItemLoja [0..] loja
 
-desenhaItemLoja :: Int -> (Creditos,Torre) -> Picture
-desenhaItemLoja idx (preco,torre) = Translate (-300) (300 - fromIntegral (-idx) * 30) $
-  Scale 0.15 0.15 $ Text ("Preco: " ++ show preco ++ " | Dano: " ++ show (danoTorre torre) ++ " | Alcance: " ++ show (alcanceTorre torre))
+desenhaItemLoja :: Int -> (Creditos, Torre) -> Picture
+desenhaItemLoja idx (preco, torre) = 
+  Translate (-300) (300 - fromIntegral idx * 30) $ -- Ajusta a posição vertical
+  Scale 0.15 0.15 $ 
+  Text (show (idx + 1) ++ ". Preco: " ++ show preco ++ " | Dano: " ++ show (danoTorre torre) ++ " | Alcance: " ++ show (alcanceTorre torre))
 
 desenhaTorre :: [(String, Picture)] -> Torre -> Picture
 desenhaTorre imagens torre =
@@ -111,6 +119,7 @@ desenhaTorre imagens torre =
                                (150 - snd (posicaoTorre torre) * tamanhoBloco)
                                imgTorre
     Nothing -> Blank 
+    
 -- Busca a imagem correspondente ao tipo de terreno
 buscaImagem :: NomeImagem -> [(NomeImagem, Picture)] -> Picture
 buscaImagem nome imgs = case lookup nome imgs of
