@@ -7,13 +7,24 @@ import ImmutableTowers (ImmutableTowers (..), EstadoJogo(..))
 
 data NomeImagem = RelvaImagem | TerraImagem | AguaImagem deriving (Eq, Ord, Show)
 
+
 -- Função para carregar as imagens
-loadImagens :: IO [(Terreno, Picture)]
+loadImagens :: IO [(String, Picture)]
 loadImagens = do
     imgRelva <- loadBMP "assets/relva.bmp"
     imgTerra <- loadBMP "assets/terra.bmp"
     imgAgua <- loadBMP "assets/agua.bmp"
-    return [(Relva, imgRelva), (Terra, imgTerra), (Agua, imgAgua)]
+    imgBase <- loadBMP "assets/base.bmp"
+    imgInimigo <- loadBMP "assets/bbk.bmp"
+    imgTorre <- loadBMP "assets/torre.bmp"
+    return [ ("Relva", imgRelva)
+           , ("Terra", imgTerra)
+           , ("Agua", imgAgua)
+           , ("Base", imgBase)
+           , ("Inimigo", imgInimigo)
+           , ("Torre", imgTorre)
+           ]
+
 
 desenha :: [(Terreno, Picture)] -> ImmutableTowers -> Picture
 desenha imagens it = case estadoJogo it of 
@@ -57,6 +68,17 @@ desenhaLinha imagens (linha, terrenos) =
     , let colunaPos = fromIntegral coluna * tamanhoBloco - 150
           linhaPos = 150 - fromIntegral linha * tamanhoBloco
     ]
+
+
+desenhaBase :: [(String, Picture)] -> ImmutableTowers -> Picture
+desenhaBase imagens it =
+  case lookup "Base" imagens of
+    Just imgBase ->
+      Translate
+        (fromIntegral (snd (basePosition it)) * tamanhoBloco - 150)
+        (150 - fromIntegral (fst (basePosition it)) * tamanhoBloco)
+        imgBase
+    Nothing -> Blank
 
 
 -- Função que desenha um bloco específico usando as imagens carregadas
