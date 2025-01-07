@@ -26,7 +26,7 @@ loadImagens = do
            ]
 
 
-desenha :: [(Terreno, Picture)] -> ImmutableTowers -> Picture
+desenha :: [(String, Picture)] -> ImmutableTowers -> Picture
 desenha imagens it = case estadoJogo it of 
     Menu -> desenhaMenu
     JogoAtivo -> desenhaJogo imagens it 
@@ -40,12 +40,15 @@ desenhaMenu = Pictures
       Translate (-200) (-100) $ Scale 0.3 0.3 $ Text "Pressione ESC para Sair"
     ]
 
-desenhaJogo :: [(Terreno, Picture)] -> ImmutableTowers -> Picture
+desenhaJogo :: [(String, Picture)] -> ImmutableTowers -> Picture
 desenhaJogo imagens it = Pictures
   [ desenhaMapa (mapa it) imagens,
     Translate (-100) 400 (Scale 0.2 0.2 (Text "Bem-vindo ao Jogo!")),
     Translate (-800) 300 $ Scale 0.2 0.2 $ Text ("Creditos: " ++ show (creditos it)),
-    Translate (-600) (-100) $ desenhaLoja (loja it) 
+    Translate (-600) (-100) $ desenhaLoja (loja it),
+    desenhaBase imagens it, 
+    maybe Blank (desenhaTorre imagens) (torreEmPosicionamento it), -- torre em posicionamento
+    Pictures (map (desenhaTorre imagens) (torres it)) -- torres já posicionadas
   ]
 
 
@@ -57,11 +60,11 @@ desenhaFim venceu
 tamanhoBloco :: Float 
 tamanhoBloco = 75
 
-desenhaMapa :: Mapa -> [(Terreno, Picture)] -> Picture
+desenhaMapa :: Mapa -> [(String, Picture)] -> Picture
 desenhaMapa mapa imagens = Pictures $ concatMap (desenhaLinha imagens) (zip [0..] mapa)
 
 
-desenhaLinha :: [(Terreno, Picture)] -> (Int, [Terreno]) -> [Picture]
+desenhaLinha :: [(String, Picture)] -> (Int, [Terreno]) -> [Picture]
 desenhaLinha imagens (linha, terrenos) = 
     [ Translate colunaPos linhaPos (desenhaTerreno imagens terreno)
     | (coluna, terreno) <- zip ([0..] :: [Int]) terrenos
@@ -82,11 +85,16 @@ desenhaBase imagens it =
 
 
 -- Função que desenha um bloco específico usando as imagens carregadas
-desenhaTerreno :: [(Terreno, Picture)] -> Terreno -> Picture
+desenhaTerreno :: [(String, Picture)] -> Terreno -> Picture
 desenhaTerreno imagens terreno =
-    case lookup terreno imagens of
+    case lookup (nomeTerreno terreno) imagens of
         Just imagem -> imagem
         Nothing -> Blank 
+
+nomeTerreno :: Terreno -> String
+nomeTerreno Relva = "Relva"
+nomeTerreno Terra = "Terra"
+nomeTerreno Agua = "Agua"
 
 desenhaLoja :: Loja -> Picture
 desenhaLoja loja = Pictures $ 
@@ -96,6 +104,13 @@ desenhaItemLoja :: Int -> (Creditos,Torre) -> Picture
 desenhaItemLoja idx (preco,torre) = Translate (-300) (300 - fromIntegral (-idx) * 30) $
   Scale 0.15 0.15 $ Text ("Preco: " ++ show preco ++ " | Dano: " ++ show (danoTorre torre) ++ " | Alcance: " ++ show (alcanceTorre torre))
 
+desenhaTorre :: [(String, Picture)] -> Torre -> Picture
+desenhaTorre imagens torre =
+  case lookup "Torre" imagens of 
+    Just imgTorre -> Translate (fst (posicaoTorre torre) * tamanhoBloco - 150)
+                               (150 - snd (posicaoTorre torre) * tamanhoBloco)
+                               imgTorre
+    Nothing -> Blank 
 -- Busca a imagem correspondente ao tipo de terreno
 buscaImagem :: NomeImagem -> [(NomeImagem, Picture)] -> Picture
 buscaImagem nome imgs = case lookup nome imgs of

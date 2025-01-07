@@ -25,5 +25,8 @@ main = do
                              , imagensCarregadas = imagens
                              , creditos = 100 -- créditos iniciais
                              , loja = lojaInicial
+                             , basePosition = (4,5)
+                             , torres = []
+                             , torreEmPosicionamento = Nothing 
                              }
     play janela fundo fr it (desenha imagens) reageEventos reageTempo

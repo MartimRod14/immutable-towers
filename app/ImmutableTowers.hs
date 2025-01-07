@@ -13,11 +13,15 @@ data EstadoJogo = Menu | JogoAtivo | Fim Bool
     deriving (Eq, Show)
 
 data ImmutableTowers = ImmutableTowers
-  { estadoJogo :: EstadoJogo    
+  { estadoJogo :: EstadoJogo 
+  , jogoAtual :: Jogo   
   , mapa :: Mapa
-  , imagensCarregadas :: [(Terreno,Picture)]
+  , imagensCarregadas :: [(String,Picture)]
   , creditos :: Int 
   , loja :: Loja
+  , basePosition :: (Int,Int)
+  , torres :: [Torre]
+  , torreEmPosicionamento :: Maybe Torre
   }
 
 exemploMapa :: Mapa
@@ -30,8 +34,8 @@ exemploMapa =
     [Relva, Relva,Relva,Relva,Relva,Relva]
   ]
 
-torreExemplo :: Torre
-torreExemplo = Torre { posicaoTorre = (0, 0), danoTorre = 10, alcanceTorre = 2, rajadaTorre = 1, cicloTorre = 2, tempoTorre = 0, projetilTorre = Projetil { tipoProjetil = Fogo, duracaoProjetil = Finita 2 } }
+--torreExemplo :: Torre
+--torreExemplo = Torre { posicaoTorre = (0, 0), danoTorre = 10, alcanceTorre = 2, rajadaTorre = 1, cicloTorre = 2, tempoTorre = 0, projetilTorre = Projetil { tipoProjetil = Fogo, duracaoProjetil = Finita 2 } }
 
 lojaInicial :: Loja
 lojaInicial =

@@ -1,16 +1,45 @@
 module Eventos where
 
-import LI12425 ()
+import LI12425 (Torre(..), Projetil(..), TipoProjetil(..))
 import Graphics.Gloss.Interface.Pure.Game
 import ImmutableTowers
+import Desenhar (tamanhoBloco)
+import Tarefa1 (posicaoValida)
 
 reageEventos :: Event -> ImmutableTowers -> ImmutableTowers
-reageEventos (EventKey (SpecialKey KeyEnter) Down _ _) it = 
+-- Inicia o jogo
+reageEventos (EventKey (SpecialKey KeyEnter) Down _ _) it =
     it { estadoJogo = JogoAtivo }
+
+-- Encerra o jogo
 reageEventos (EventKey (SpecialKey KeyEsc) Down _ _) it =
-    it { estadoJogo = Fim False}
-reageEventos (EventKey (Char '1') Down _ _) it 
-    | creditos it >= 100 = it { creditos = creditos it - 100 }
+    it { estadoJogo = Fim False }
+
+-- Compra de Torre Tipo 1 (custo 100 créditos)
+reageEventos (EventKey (Char '1') Down _ _) it
+    | creditos it >= 100 && torreEmPosicionamento it == Nothing =
+        it { creditos = creditos it - 100,
+             torreEmPosicionamento = Just (Torre (0, 0) 10 2 1 2 0 (Projetil Fogo (Finita 3))) }
+    | otherwise = it
+
+-- Compra de Torre Tipo 2 (custo 50 créditos)
 reageEventos (EventKey (Char '2') Down _ _) it
-    | creditos it >= 50 = it { creditos = creditos it - 50 }
-reageEventos _ it = it 
+    | creditos it >= 50 && torreEmPosicionamento it == Nothing =
+        it { creditos = creditos it - 50,
+             torreEmPosicionamento = Just (Torre (0, 0) 20 3 2 3 0 (Projetil Gelo (Finita 5))) }
+    | otherwise = it
+
+-- Posiciona a Torre (com clique do mouse)
+reageEventos (EventKey (MouseButton LeftButton) Down _ (x, y)) it =
+    case torreEmPosicionamento it of
+        Just torre ->
+            let coluna = floor ((x + 150) / tamanhoBloco)
+                linha = floor ((150 - y) / tamanhoBloco)
+            in if posicaoValida (mapa it) linha coluna && (mapa it !! linha !! coluna == Relva)
+                  then it { torres = torres it ++ [torre { posicaoTorre = (fromIntegral linha, fromIntegral coluna) }],
+                            torreEmPosicionamento = Nothing }
+                  else it -- Não posiciona se a posição não for válida
+        Nothing -> it -- Nenhuma torre em posicionamento
+
+-- Ignora outros eventos
+reageEventos _ it = it
