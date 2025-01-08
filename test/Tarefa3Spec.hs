@@ -233,3 +233,14 @@ testesTarefa3 =
         testProcessaInimigos,
         testCalculaNovaPosicao
       ]
+
+-- para ver
+testVidaInimigos :: Test
+testVidaInimigos =
+  TestLabel "Testes de Vida dos Inimigos" $
+    test
+      [ "Inimigo perde vida ao ser atacado" ~:
+          inimigoInicial { vidaInimigo = 90 } ~=? atingeInimigo torreExemplo inimigoInicial,
+        "Inimigo com vida 0 é eliminado" ~:
+          True ~=? foiEliminado (atingeInimigo torreExemplo inimigoInicial { vidaInimigo = 10 })
+      ]

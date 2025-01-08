@@ -53,6 +53,8 @@ desenhaJogo imagens it = Pictures
     Translate (-100) 400 (Scale 0.2 0.2 (Text "Bem-vindo ao Jogo!")),
     Pictures [desenhaTextoComMoeda imagens (creditos it)],
     Translate (-600) (-100) $ desenhaLoja (loja it),
+    Pictures (map (desenhaInimigoComVida imagens) (inimigosJogo (jogoAtual it))),
+    Pictures (map desenhaBarraVida (inimigosJogo (jogoAtual it))),
     desenhaBase imagens it,
     -- Adiciona a mensagem se uma torre está em posicionamento
     case torreEmPosicionamento it of
@@ -64,7 +66,15 @@ desenhaJogo imagens it = Pictures
     desenhaInimigos imagens (inimigosJogo (jogoAtual it))
   ]
 
-
+desenhaInimigoComVida :: [(String, Picture)] -> Inimigo -> Picture
+desenhaInimigoComVida imagens inimigo@(Inimigo (x, y) _ _ _ _ _ _) =
+  let imgInimigo = case lookup "Inimigo" imagens of
+        Just img -> Scale 0.75 0.75 img
+        Nothing  -> Blank
+  in Pictures
+       [ Translate (x * tamanhoBloco - 150) (150 - y * tamanhoBloco) imgInimigo, -- Desenha o inimigo
+         desenhaBarraVida inimigo                                                -- Adiciona a barra de vida
+       ]
 
 
 desenhaFim :: Bool -> Picture 
@@ -163,3 +173,18 @@ buscaImagem :: NomeImagem -> [(NomeImagem, Picture)] -> Picture
 buscaImagem nome imgs = case lookup nome imgs of
   Just img -> img
   Nothing  -> Blank
+
+desenhaBarraVida :: Inimigo -> Picture
+desenhaBarraVida inimigo =
+    let vida = max 0 (vidaInimigo inimigo) -- Vida atual (não pode ser negativa)
+        vidaMax = 100                      -- Vida máxima (ajuste conforme necessário)
+        proporcaoVida = vida / vidaMax    -- Proporção da vida atual
+        larguraBarra = 200                -- Largura da barra
+        alturaBarra = 20                  -- Altura da barra
+        cor = makeColor (1 - proporcaoVida) proporcaoVida 0 1 -- Gradiente de verde para vermelho
+        xPos = -850                       -- Posição X fixa (ajuste conforme necessário)
+        yPos = -400                       -- Posição Y fixa (ajuste conforme necessário)
+    in Pictures
+        [ Translate xPos yPos $ Color black $ rectangleSolid larguraBarra alturaBarra, -- Fundo preto
+          Translate xPos yPos $ Color cor $ rectangleSolid (larguraBarra * proporcaoVida) alturaBarra -- Barra colorida
+        ]
