@@ -49,22 +49,25 @@ desenhaMenu = Pictures
 
 desenhaJogo :: [(String, Picture)] -> ImmutableTowers -> Picture
 desenhaJogo imagens it = Pictures
-  [ desenhaMapa (mapa it) imagens,
+  [ desenhaMapa (mapa it) imagens, -- Desenha o mapa
     Translate (-100) 400 (Scale 0.2 0.2 (Text "Bem-vindo ao Jogo!")),
-    Pictures [desenhaTextoComMoeda imagens (creditos it)],
-    Translate (-600) (-100) $ desenhaLoja (loja it),
-    Pictures (map (desenhaInimigoComVida imagens) (inimigosJogo (jogoAtual it))),
-    Pictures (map desenhaBarraVida (inimigosJogo (jogoAtual it))),
-    desenhaBase imagens it,
-    -- Adiciona a mensagem se uma torre está em posicionamento
-    case torreEmPosicionamento it of
+    Pictures [desenhaTextoComMoeda imagens (creditos it)], -- Mostra os créditos
+    Translate (-600) (-100) $ desenhaLoja (loja it), -- Exibe a loja
+    Pictures (map (desenhaInimigoComVida imagens) (inimigosJogo (jogoAtual it))), -- Inimigos com barras de vida
+    Pictures (map desenhaBarraVida (inimigosJogo (jogoAtual it))), -- Barras dinâmicas para inimigos
+    case inimigosJogo (jogoAtual it) of
+    inimigo:_ -> desenhaBarraFixa inimigo -- Barra fixa no canto inferior esquerdo
+    _         -> Blank, -- Sem inimigos, sem barra fixa
+    desenhaBase imagens it, -- Base do jogador
+    desenhaProjeteis imagens (torresJogo (jogoAtual it)), -- Projéteis
+    case torreEmPosicionamento it of  
         Just _ -> Translate (-300) (-400) (Scale 0.3 0.3 (Text "Escolha um bloco para posicionar a torre!"))
         Nothing -> Blank,
-    -- Apenas desenha as torres já posicionadas
-    Pictures (map (desenhaTorre imagens) (torres it)),
-    desenhaPortais imagens (portais it),
-    desenhaInimigos imagens (inimigosJogo (jogoAtual it))
+    Pictures (map (desenhaTorre imagens) (torres it)), -- Torres posicionadas
+    desenhaPortais imagens (portais it), -- Portais
+    desenhaInimigos imagens (inimigosJogo (jogoAtual it)) -- Inimigos
   ]
+
 
 desenhaInimigoComVida :: [(String, Picture)] -> Inimigo -> Picture
 desenhaInimigoComVida imagens inimigo@(Inimigo (x, y) _ _ _ _ _ _) =
@@ -176,15 +179,31 @@ buscaImagem nome imgs = case lookup nome imgs of
 
 desenhaBarraVida :: Inimigo -> Picture
 desenhaBarraVida inimigo =
-    let vida = max 0 (vidaInimigo inimigo) -- Vida atual (não pode ser negativa)
-        vidaMax = 100                      -- Vida máxima (ajuste conforme necessário)
-        proporcaoVida = vida / vidaMax    -- Proporção da vida atual
-        larguraBarra = 200                -- Largura da barra
-        alturaBarra = 20                  -- Altura da barra
+    let vida = max 0 (vidaInimigo inimigo)  -- Obtém a vida atual
+        proporcaoVida = vida / 100          -- Supondo vida máxima de 100
+        larguraTotal = 50                   -- Largura da barra
+        alturaBarra = 5                     -- Altura da barra
         cor = makeColor (1 - proporcaoVida) proporcaoVida 0 1 -- Gradiente de verde para vermelho
-        xPos = -850                       -- Posição X fixa (ajuste conforme necessário)
-        yPos = -400                       -- Posição Y fixa (ajuste conforme necessário)
+        (x, y) = posicaoInimigo inimigo
     in Pictures
-        [ Translate xPos yPos $ Color black $ rectangleSolid larguraBarra alturaBarra, -- Fundo preto
-          Translate xPos yPos $ Color cor $ rectangleSolid (larguraBarra * proporcaoVida) alturaBarra -- Barra colorida
+        [ Translate (x * tamanhoBloco - 150) (150 - y * tamanhoBloco + 20) $ Color cor $ rectangleSolid (larguraTotal * proporcaoVida) alturaBarra
         ]
+
+
+desenhaProjeteis :: [(String, Picture)] -> [Torre] -> Picture
+desenhaProjeteis imagens torres =
+    Pictures
+      [ Translate (x * tamanhoBloco - 150) (150 - y * tamanhoBloco) $ Color red $ Circle 5
+      | Torre { posicaoTorre = (x, y), tempoTorre = t } <- torres, t == 0
+      ]
+
+desenhaBarraFixa :: Inimigo -> Picture
+desenhaBarraFixa inimigo =
+    let vida = max 0 (vidaInimigo inimigo)  -- Vida atual do inimigo
+        proporcaoVida = vida / 100          -- Supondo que a vida máxima é 100
+        larguraTotal = 200                  -- Largura da barra
+        alturaBarra = 30                    -- Altura da barra
+        cor = makeColor (1 - proporcaoVida) proporcaoVida 0 1 -- Gradiente de verde para vermelho
+        xPos = -800                         -- Posição X no canto inferior esquerdo
+        yPos = -400                         -- Posição Y no canto inferior esquerdo
+    in Translate xPos yPos $ Color cor $ rectangleSolid (larguraTotal * proporcaoVida) alturaBarra

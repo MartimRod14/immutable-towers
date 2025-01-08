@@ -1,6 +1,6 @@
 module Tempo where
 
-import LI12425 (Mapa, Posicao, Inimigo(..), Portal(..), posicaoPortal, ondasPortal, Onda(..), inimigosOnda, cicloOnda, tempoOnda, entradaOnda, inimigosJogo, portaisJogo)
+import LI12425 (Mapa, Posicao, Inimigo(..), Portal(..), posicaoPortal, ondasPortal, Onda(..), inimigosOnda, cicloOnda, tempoOnda, entradaOnda, inimigosJogo, portaisJogo, torresJogo)
 import ImmutableTowers (ImmutableTowers (..), EstadoJogo(..))
 import LI12425 (Tempo) 
 import Tarefa3 (atualizaJogo)
@@ -12,22 +12,25 @@ import Data.Function (on)
 reageTempo :: Tempo -> ImmutableTowers -> ImmutableTowers
 reageTempo tempo it
     | estadoJogo it == JogoAtivo =
-        let jogoAtualizado = atualizaJogo tempo (jogoAtual it)
-            torresValidas = validaTorres (mapa it) (torres it)
+        let jogoAtualizado = atualizaJogo tempo (jogoAtual it) -- Atualiza o jogo
+            torresValidas = validaTorres (mapa it) (torresJogo jogoAtualizado) -- Verifica torres válidas
 
-            -- Atualiza os portais e extrai novos inimigos
-            (novosInimigos, novosPortais) = unzip (map extraiInimigosDosPortais (portaisJogo (jogoAtual it)))
+            -- Move os inimigos existentes e aplica danos contínuos
+            inimigosAtualizados = atualizaInimigos (mapa it) basePos (inimigosJogo jogoAtualizado)
 
-            -- Move os inimigos existentes
-            inimigosAtualizados = atualizaInimigos (mapa it) (basePos) (inimigosJogo (jogoAtual it) ++ concat novosInimigos)
+            -- Atualiza os portais para lançar novos inimigos
+            (novosInimigos, novosPortais) = unzip (map extraiInimigosDosPortais (portaisJogo jogoAtualizado))
+
+            -- Adiciona os novos inimigos aos inimigos atualizados
+            inimigosFinal = inimigosAtualizados ++ concat novosInimigos
         in if torresValidas
-            then it { jogoAtual = jogoAtualizado { inimigosJogo = inimigosAtualizados,
+            then it { jogoAtual = jogoAtualizado { inimigosJogo = inimigosFinal,
                                                    portaisJogo = novosPortais }}
-            else it { estadoJogo = Fim False }
+            else it { estadoJogo = Fim False } -- Finaliza o jogo se as torres não forem válidas
     | otherwise = it
   where 
-    basePos = let (bx, by) = basePosition it in (fromIntegral bx, fromIntegral by)
-
+    basePos = (fromIntegral bx, fromIntegral by)
+      where (bx, by) = basePosition it
 
 
 atualizaInimigos :: Mapa -> Posicao -> [Inimigo] -> [Inimigo]
