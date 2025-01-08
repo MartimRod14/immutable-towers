@@ -1,6 +1,6 @@
 module Desenhar where
 
-import LI12425 (Mapa, Terreno(..), Loja, Creditos, Torre(..))
+import LI12425 (Mapa, Terreno(..), Torre(..), Inimigo(..), Jogo(..), inimigosJogo, Creditos, Loja)
 import Graphics.Gloss
 import ImmutableTowers (ImmutableTowers (..), EstadoJogo(..))
 
@@ -15,9 +15,10 @@ loadImagens = do
     imgTerra <- loadBMP "assets/terra.bmp"
     imgAgua <- loadBMP "assets/agua.bmp"
     imgBase <- loadBMP "assets/base.bmp"
-    imgInimigo <- loadBMP "assets/bbk.bmp"
     imgTorre <- loadBMP "assets/torre.bmp"
-    imgPortal <- loadBMP "assets/portal.bmp"  
+    imgPortal <- loadBMP "assets/portal.bmp" 
+    imgMoeda <- loadBMP "assets/moeda.bmp"
+    imgInimigo <- loadBMP "assets/inimigo.bmp"
 
     return [ ("Relva", imgRelva)
            , ("Terra", imgTerra)
@@ -26,6 +27,8 @@ loadImagens = do
            , ("Inimigo", imgInimigo)
            , ("Torre", imgTorre)
            , ("Portal", imgPortal)  
+           , ("Moeda", imgMoeda)
+           , ("Inimigo", imgInimigo)
 
            ]
 
@@ -48,7 +51,7 @@ desenhaJogo :: [(String, Picture)] -> ImmutableTowers -> Picture
 desenhaJogo imagens it = Pictures
   [ desenhaMapa (mapa it) imagens,
     Translate (-100) 400 (Scale 0.2 0.2 (Text "Bem-vindo ao Jogo!")),
-    Translate (-800) 300 $ Scale 0.2 0.2 $ Text ("Creditos: " ++ show (creditos it)),
+    Pictures [desenhaTextoComMoeda imagens (creditos it)],
     Translate (-600) (-100) $ desenhaLoja (loja it),
     desenhaBase imagens it,
     -- Adiciona a mensagem se uma torre está em posicionamento
@@ -56,7 +59,9 @@ desenhaJogo imagens it = Pictures
         Just _ -> Translate (-300) (-400) (Scale 0.3 0.3 (Text "Escolha um bloco para posicionar a torre!"))
         Nothing -> Blank,
     -- Apenas desenha as torres já posicionadas
-    Pictures (map (desenhaTorre imagens) (torres it))
+    Pictures (map (desenhaTorre imagens) (torres it)),
+    desenhaPortais imagens (portais it),
+    desenhaInimigos imagens (inimigosJogo (jogoAtual it))
   ]
 
 
@@ -90,7 +95,7 @@ desenhaBase imagens it =
       Translate
         (fromIntegral (snd (basePosition it)) * tamanhoBloco - 150)
         (150 - fromIntegral (fst (basePosition it)) * tamanhoBloco)
-        imgBase
+        (Scale 1.5 1.5 imgBase)
     Nothing -> Blank
 
 
@@ -124,6 +129,35 @@ desenhaTorre imagens torre =
                                imgTorre
     Nothing -> Blank 
     
+desenhaPortais :: [(String, Picture)] -> [(Float, Float)] -> Picture
+desenhaPortais imagens portais =
+  Pictures [Translate (x * tamanhoBloco - 150) (150 - (y-1) * tamanhoBloco) imgPortal | (x, y) <- portais]
+  where
+    imgPortal = case lookup "Portal" imagens of
+      Just img -> img
+      Nothing  -> Blank
+
+desenhaTextoComMoeda :: [(String, Picture)] -> Int -> Picture
+desenhaTextoComMoeda imagens creditos = Pictures
+  [ Translate (-800) 300 $ Scale 0.2 0.2 $ Text ("Créditos: " ++ show creditos), -- Texto com créditos
+    Translate (comprimentoTexto + 40) 310 imgMoeda  -- Moeda à direita com espaçamento
+  ]
+  where
+    imgMoeda = case lookup "Moeda" imagens of
+      Just img -> Scale 0.5 0.5 img -- Ajusta o tamanho da moeda
+      Nothing  -> Blank
+    comprimentoTexto = -800 + fromIntegral (length ("Créditos: " ++ show creditos) * 10) -- Calcula o comprimento do texto
+
+desenhaInimigos :: [(String, Picture)] -> [Inimigo] -> Picture
+desenhaInimigos imagens inimigos =
+  Pictures [Translate (x * tamanhoBloco - 150) (150 - y * tamanhoBloco) imgInimigo | Inimigo (x, y) _ _ _ _ _ _ <- inimigos]
+  where
+    imgInimigo = case lookup "Inimigo" imagens of
+      Just img -> Scale 0.75 0.75 img
+      Nothing  -> Blank
+
+
+
 -- Busca a imagem correspondente ao tipo de terreno
 buscaImagem :: NomeImagem -> [(NomeImagem, Picture)] -> Picture
 buscaImagem nome imgs = case lookup nome imgs of

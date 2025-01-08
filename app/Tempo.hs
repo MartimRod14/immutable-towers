@@ -1,10 +1,12 @@
 module Tempo where
 
-import LI12425 
+import LI12425 (Mapa, Posicao, Inimigo(..), Portal(..), posicaoPortal, ondasPortal, Onda(..), inimigosOnda, cicloOnda, tempoOnda, entradaOnda, inimigosJogo, portaisJogo)
 import ImmutableTowers (ImmutableTowers (..), EstadoJogo(..))
 import LI12425 (Tempo) 
 import Tarefa3 (atualizaJogo)
-import Tarefa1 (validaTorres)
+import Tarefa1 
+import Data.List (minimumBy)
+import Data.Function (on)
 
 -- Atualiza o estado do jogo com base no tempo decorrido
 reageTempo :: Tempo -> ImmutableTowers -> ImmutableTowers
@@ -12,7 +14,79 @@ reageTempo tempo it
     | estadoJogo it == JogoAtivo =
         let jogoAtualizado = atualizaJogo tempo (jogoAtual it)
             torresValidas = validaTorres (mapa it) (torres it)
+
+            -- Atualiza os portais e extrai novos inimigos
+            (novosInimigos, novosPortais) = unzip (map extraiInimigosDosPortais (portaisJogo (jogoAtual it)))
+
+            -- Move os inimigos existentes
+            inimigosAtualizados = atualizaInimigos (mapa it) (basePos) (inimigosJogo (jogoAtual it) ++ concat novosInimigos)
         in if torresValidas
-            then it { jogoAtual = jogoAtualizado}
-            else it { estadoJogo = Fim False} -- encerra o jogo se as torres não forem válidas
+            then it { jogoAtual = jogoAtualizado { inimigosJogo = inimigosAtualizados,
+                                                   portaisJogo = novosPortais }}
+            else it { estadoJogo = Fim False }
     | otherwise = it
+  where 
+    basePos = let (bx, by) = basePosition it in (fromIntegral bx, fromIntegral by)
+
+
+
+atualizaInimigos :: Mapa -> Posicao -> [Inimigo] -> [Inimigo]
+atualizaInimigos mapa basePos inimigos = 
+  filter (not . chegouNaBase basePos) (map (moveInimigo mapa basePos) inimigos)
+
+chegouNaBase :: Posicao -> Inimigo -> Bool
+chegouNaBase (bx, by) (Inimigo (ix, iy) _ _ _ _ _ _) =
+  sqrt ((bx - ix)^2 + (by - iy)^2) < 0.1 -- Considera o inimigo na base se estiver muito próximo
+
+
+moveInimigo :: Mapa -> Posicao -> Inimigo -> Inimigo
+moveInimigo mapa base inimigo@(Inimigo (x, y) _ vida vel ataque butim efeitos)
+  -- Força o inimigo a mover-se diretamente para a base se estiver suficientemente próximo
+  | distancia (x, y) base <= vel = inimigo { posicaoInimigo = base }
+  -- Movimento normal para posições válidas
+  | otherwise =
+      let proximos = adjacentes (x, y)
+          valido = filter (\(nx, ny) -> posicaoValida mapa (floor ny) (floor nx) && posicaoSobreTerra mapa (nx, ny)) proximos
+          melhor = escolherMelhorPosicao valido base
+      in case melhor of
+          Just (nx, ny) -> inimigo { posicaoInimigo = moverGradualmente (x, y) (nx, ny) vel }
+          Nothing -> inimigo -- Sem movimentos válidos, mantém posição
+  where
+    -- Seleciona a posição mais próxima da base
+    escolherMelhorPosicao :: [Posicao] -> Posicao -> Maybe Posicao
+    escolherMelhorPosicao [] _ = Nothing
+    escolherMelhorPosicao posicoes destino =
+      Just $ minimumBy (compare `on` (`distancia` destino)) posicoes
+
+    -- Movimenta o inimigo gradualmente em direção ao destino
+    moverGradualmente :: Posicao -> Posicao -> Float -> Posicao
+    moverGradualmente (x1, y1) (x2, y2) vel =
+      let dx = x2 - x1
+          dy = y2 - y1
+          dist = sqrt (dx^2 + dy^2)
+          fator = min 1 (vel / dist)
+      in (x1 + dx * fator, y1 + dy * fator)
+
+    -- Calcula a distância euclidiana
+    distancia (x1, y1) (x2, y2) = sqrt ((x2 - x1)^2 + (y2 - y1)^2)
+
+
+
+
+
+
+extraiInimigosDosPortais :: Portal -> ([Inimigo], Portal)
+extraiInimigosDosPortais portal@(Portal { posicaoPortal = pos, ondasPortal = [] }) =
+    ([], portal) -- Sem ondas, nada é extraído
+extraiInimigosDosPortais portal@(Portal { ondasPortal = (onda:resto) }) =
+    if entradaOnda onda <= 0 -- Verifica se a onda está pronta para liberar inimigos
+    then (inimigosOnda onda, portal { ondasPortal = resto }) -- Remove inimigos e atualiza a onda
+    else ([], portal { ondasPortal = (onda { entradaOnda = entradaOnda onda - 1 }):resto })
+
+atualizaTempoOndas :: Tempo -> [Portal] -> [Portal]
+atualizaTempoOndas delta portais = map atualizaPortal portais
+  where
+    atualizaPortal portal@(Portal { ondasPortal = ondas }) =
+        portal { ondasPortal = map atualizaOnda ondas }
+    atualizaOnda onda =
+        onda { entradaOnda = max 0 (entradaOnda onda - delta) } -- Reduz o tempo restante para entrada

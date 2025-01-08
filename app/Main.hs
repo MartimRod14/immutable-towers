@@ -1,6 +1,9 @@
 module Main where
 
-import LI12425 ()
+import LI12425 (Mapa, Terreno(..), Creditos, Base(..), Portal(..), posicaoPortal, ondasPortal, 
+                Onda(..), inimigosOnda, cicloOnda, tempoOnda, entradaOnda, Inimigo(..), 
+                Direcao(..), Jogo(..))
+
 import Desenhar
 import Eventos
 import Graphics.Gloss
@@ -28,5 +31,7 @@ main = do
                              , basePosition = (4,5)
                              , torres = []
                              , torreEmPosicionamento = Nothing 
+                             , portais = [(2,1)]
+                             , jogoAtual = jogoInicial
                              }
     play janela fundo fr it (desenha imagens) reageEventos reageTempo

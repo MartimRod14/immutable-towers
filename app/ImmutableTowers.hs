@@ -2,7 +2,8 @@ module ImmutableTowers (
     ImmutableTowers(..),
     EstadoJogo(..),
     exemploMapa,
-    lojaInicial
+    lojaInicial,
+    jogoInicial
 ) where
 
 
@@ -22,6 +23,8 @@ data ImmutableTowers = ImmutableTowers
   , basePosition :: (Int,Int)
   , torres :: [Torre]
   , torreEmPosicionamento :: Maybe Torre
+  , portais :: [(Float,Float)]
+  
   }
 
 exemploMapa :: Mapa
@@ -55,4 +58,17 @@ lojaInicial =
                   projetilTorre = Projetil { tipoProjetil = Gelo, duracaoProjetil = Finita 3 } })
   ]
 
+jogoInicial :: Jogo
+jogoInicial = Jogo { baseJogo = Base { vidaBase = 100, posicaoBase = (4, 5), creditosBase = 100 },
+                         portaisJogo = [Portal { posicaoPortal = (2, 1),
+                                                 ondasPortal = [Onda { inimigosOnda = [Inimigo (2, 1) Sul 50 0.01 10 10 []],
+                                                                       cicloOnda = 1,
+                                                                       tempoOnda = 0,
+                                                                       entradaOnda = 0 }] }],
+                         torresJogo = [],
+                         mapaJogo = exemploMapa,
+                         inimigosJogo = [], -- Lista inicial de inimigos
+                         lojaJogo = lojaInicial }
 
+iniciaOndaInimigos :: [(Float,Float)] -> [Posicao]
+iniciaOndaInimigos portais = map (\(x,y) -> (x,y)) portais
