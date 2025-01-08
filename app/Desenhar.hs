@@ -17,7 +17,7 @@ loadImagens = do
     imgBase <- loadBMP "assets/base.bmp"
     imgInimigo <- loadBMP "assets/bbk.bmp"
     imgTorre <- loadBMP "assets/torre.bmp"
-    imgPortalNether <- loadBMP "assets/nether.bmp"  
+    imgPortal <- loadBMP "assets/portal.bmp"  
 
     return [ ("Relva", imgRelva)
            , ("Terra", imgTerra)
@@ -25,7 +25,7 @@ loadImagens = do
            , ("Base", imgBase)
            , ("Inimigo", imgInimigo)
            , ("Torre", imgTorre)
-           , ("PortalNether", imgPortalNether)  
+           , ("Portal", imgPortal)  
 
            ]
 
