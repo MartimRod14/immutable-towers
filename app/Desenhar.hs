@@ -64,6 +64,7 @@ desenhaJogo imagens it = Pictures
         Just _ -> Translate (-300) (-400) (Scale 0.3 0.3 (Text "Escolha um bloco para posicionar a torre!"))
         Nothing -> Blank,
     Pictures (map (desenhaTorre imagens) (torres it)), -- Torres posicionadas
+    desenhaBarraVidaBase it,  -- Adiciona a barra de vida da base
     desenhaPortais imagens (portais it), -- Portais
     desenhaInimigos imagens (inimigosJogo (jogoAtual it)) -- Inimigos
   ]
@@ -114,7 +115,16 @@ desenhaBase imagens it =
     Nothing -> Blank
 
 
--- Função que desenha um bloco específico usando as imagens carregadas
+desenhaBarraVidaBase :: ImmutableTowers -> Picture
+desenhaBarraVidaBase it =
+    let vida = vidaBase (baseJogo (jogoAtual it))  -- Obtém a vida da base
+        proporcaoVida = vida / 100  -- Supondo que a vida máxima é 100
+        larguraTotal = 200  -- Largura total da barra
+        alturaBarra = 20    -- Altura da barra
+        cor = makeColor (1 - proporcaoVida) proporcaoVida 0 1  -- Gradiente de verde para vermelho
+        xPos = 600  -- Posição X no canto inferior direito
+        yPos = -300 -- Posição Y no canto inferior direito
+    in Translate xPos yPos $ Color cor $ rectangleSolid (larguraTotal * proporcaoVida) alturaBarra
 desenhaTerreno :: [(String, Picture)] -> Terreno -> Picture
 desenhaTerreno imagens terreno =
     case lookup (nomeTerreno terreno) imagens of
