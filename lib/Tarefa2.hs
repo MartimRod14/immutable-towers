@@ -16,15 +16,33 @@ distancia :: (Floating a) => (a, a) -> (a, a) -> a
 distancia (x1, y1) (x2, y2) = sqrt (((x2 - x1) ** 2) + ((y2 - y1) ** 2))
 
 
--- | Identifica os inimigos que estão no alcance de uma torre
+-- | Identifica os inimigos que estão no alcance de uma torreinimigosNoAlcance :: Torre -> [Inimigo] -> [Inimigo]
+
 inimigosNoAlcance :: Torre -> [Inimigo] -> [Inimigo]
 inimigosNoAlcance torre inimigos = verificaAlcance inimigos
   where
-    verificaAlcance [] = []  -- Caso base: lista vazia, retorna vazia
+    -- Coordenadas da torre
+    (tx, ty) = posicaoTorre torre
+
+    -- Limites do alcance quadrado da torre
+    alcance = alcanceTorre torre
+    minX = tx - alcance
+    maxX = tx + alcance
+    minY = ty - alcance
+    maxY = ty + alcance
+
+    -- Verifica se um inimigo está dentro do alcance quadrado
+    estaNoAlcance :: Inimigo -> Bool
+    estaNoAlcance inimigo =
+      let (ix, iy) = posicaoInimigo inimigo
+      in ix >= minX && ix <= maxX && iy >= minY && iy <= maxY
+
+    -- Função recursiva para verificar a lista de inimigos
+    verificaAlcance [] = []
     verificaAlcance (inimigo:resto)
-      | distancia (posicaoTorre torre) (posicaoInimigo inimigo) <= alcanceTorre torre =
-          inimigo : verificaAlcance resto  -- Inimigo no alcance, adiciona à lista
-      | otherwise = verificaAlcance resto  -- Fora do alcance, ignora
+      | estaNoAlcance inimigo = inimigo : verificaAlcance resto
+      | otherwise = verificaAlcance resto
+
 
 
   -- exemplos de teste verifica alcance
@@ -54,8 +72,10 @@ atingeInimigo torre inimigo =
     projeteisInimigo = atualizaSinergia (projetilTorre torre) (projeteisInimigo inimigo)
   }
 
+
 novaVida :: Float -> Float -> Float
-novaVida vidaAtual dano = vidaAtual - dano
+novaVida vidaAtual dano = max 0 (vidaAtual - dano)
+
 
 
 -- Remove todos os projéteis de um tipo específico da lista de projéteis (projeteisInimigo).

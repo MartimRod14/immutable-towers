@@ -1,6 +1,6 @@
 module Desenhar where
 
-import LI12425 (Mapa, Terreno(..), Torre(..), Inimigo(..), Jogo(..), inimigosJogo, Creditos, Loja)
+import LI12425 (Mapa, Terreno(..), Torre(..), Inimigo(..), Jogo(..), inimigosJogo, Creditos, Loja, Base(..))
 import Graphics.Gloss
 import ImmutableTowers (ImmutableTowers (..), EstadoJogo(..))
 
@@ -105,10 +105,12 @@ desenhaBase :: [(String, Picture)] -> ImmutableTowers -> Picture
 desenhaBase imagens it =
   case lookup "Base" imagens of
     Just imgBase ->
-      Translate
-        (fromIntegral (snd (basePosition it)) * tamanhoBloco - 150)
-        (150 - fromIntegral (fst (basePosition it)) * tamanhoBloco)
-        (Scale 1.5 1.5 imgBase)
+      let vida = vidaBase (baseJogo (jogoAtual it))
+          corBase = if vida > 50 then green else if vida > 20 then yellow else red
+      in Color corBase $ Translate
+           (fromIntegral (snd (basePosition it)) * tamanhoBloco - 150)
+           (150 - fromIntegral (fst (basePosition it)) * tamanhoBloco)
+           imgBase
     Nothing -> Blank
 
 
@@ -179,23 +181,22 @@ buscaImagem nome imgs = case lookup nome imgs of
 
 desenhaBarraVida :: Inimigo -> Picture
 desenhaBarraVida inimigo =
-    let vida = max 0 (vidaInimigo inimigo)  -- Obtém a vida atual
-        proporcaoVida = vida / 100          -- Supondo vida máxima de 100
-        larguraTotal = 50                   -- Largura da barra
-        alturaBarra = 5                     -- Altura da barra
+    let vida = max 0 (vidaInimigo inimigo)
+        proporcaoVida = vida / 100 -- Supondo vida máxima de 100
+        larguraTotal = 50
+        alturaBarra = 5
         cor = makeColor (1 - proporcaoVida) proporcaoVida 0 1 -- Gradiente de verde para vermelho
         (x, y) = posicaoInimigo inimigo
-    in Pictures
-        [ Translate (x * tamanhoBloco - 150) (150 - y * tamanhoBloco + 20) $ Color cor $ rectangleSolid (larguraTotal * proporcaoVida) alturaBarra
-        ]
+    in Translate (x * tamanhoBloco - 150) (150 - y * tamanhoBloco + 20) $ Color cor $ rectangleSolid (larguraTotal * proporcaoVida) alturaBarra
 
 
 desenhaProjeteis :: [(String, Picture)] -> [Torre] -> Picture
 desenhaProjeteis imagens torres =
     Pictures
       [ Translate (x * tamanhoBloco - 150) (150 - y * tamanhoBloco) $ Color red $ Circle 5
-      | Torre { posicaoTorre = (x, y), tempoTorre = t } <- torres, t == 0
+      | Torre { posicaoTorre = (x, y), tempoTorre = 0 } <- torres
       ]
+
 
 desenhaBarraFixa :: Inimigo -> Picture
 desenhaBarraFixa inimigo =

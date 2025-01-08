@@ -1,6 +1,7 @@
 module Tempo where
 
-import LI12425 (Mapa, Posicao, Inimigo(..), Portal(..), posicaoPortal, ondasPortal, Onda(..), inimigosOnda, cicloOnda, tempoOnda, entradaOnda, inimigosJogo, portaisJogo, torresJogo)
+import LI12425 (Mapa, Posicao, Inimigo(..), Portal(..), posicaoPortal, ondasPortal, Onda(..), inimigosOnda, cicloOnda, tempoOnda, entradaOnda, inimigosJogo, portaisJogo, torresJogo, Base(..), baseJogo, vidaBase)
+
 import ImmutableTowers (ImmutableTowers (..), EstadoJogo(..))
 import LI12425 (Tempo) 
 import Tarefa3 (atualizaJogo)
@@ -18,19 +19,40 @@ reageTempo tempo it
             -- Move os inimigos existentes e aplica danos contínuos
             inimigosAtualizados = atualizaInimigos (mapa it) basePos (inimigosJogo jogoAtualizado)
 
+            -- Processa os inimigos que atingiram a base
+            (inimigosRestantes, danoBase) = foldl processaInimigo ([], 0) inimigosAtualizados
+
+            -- Reduz a vida da base com o dano acumulado
+            baseAtual = baseJogo jogoAtualizado
+            novaVidaBase = vidaBase baseAtual - fromIntegral danoBase
+            novaBase = baseAtual { vidaBase = novaVidaBase }
+
             -- Atualiza os portais para lançar novos inimigos
             (novosInimigos, novosPortais) = unzip (map extraiInimigosDosPortais (portaisJogo jogoAtualizado))
 
-            -- Adiciona os novos inimigos aos inimigos atualizados
-            inimigosFinal = inimigosAtualizados ++ concat novosInimigos
-        in if torresValidas
-            then it { jogoAtual = jogoAtualizado { inimigosJogo = inimigosFinal,
-                                                   portaisJogo = novosPortais }}
-            else it { estadoJogo = Fim False } -- Finaliza o jogo se as torres não forem válidas
+            -- Adiciona os novos inimigos aos inimigos restantes
+            inimigosFinal = inimigosRestantes ++ concat novosInimigos
+
+            -- Atualiza o estado do jogo
+            jogoFinal = jogoAtualizado { inimigosJogo = inimigosFinal, portaisJogo = novosPortais, baseJogo = novaBase }
+        in if not torresValidas || novaVidaBase <= 0
+            then it { estadoJogo = Fim False } -- Termina o jogo se as torres não forem válidas ou a base estiver sem vida
+            else it { jogoAtual = jogoFinal }
     | otherwise = it
   where 
     basePos = (fromIntegral bx, fromIntegral by)
       where (bx, by) = basePosition it
+
+    -- Verifica se o inimigo atingiu a base e acumula o dano
+    processaInimigo (restantes, dano) inimigo
+      | atingiuBase inimigo basePos = (restantes, dano + round (ataqueInimigo inimigo))
+      | otherwise = (inimigo : restantes, dano)
+
+    -- Determina se um inimigo atingiu a base
+    atingiuBase inimigo posBase =
+        let (xi, yi) = posicaoInimigo inimigo
+            (xb, yb) = posBase
+        in round xi == round xb && round yi == round yb
 
 
 atualizaInimigos :: Mapa -> Posicao -> [Inimigo] -> [Inimigo]

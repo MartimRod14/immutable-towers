@@ -12,6 +12,7 @@ module Tarefa3 where
 import LI12425
 import Tarefa2 
 
+
 -- | Atualiza o estado do jogo com base no tempo decorrido.
 atualizaJogo :: Tempo -> Jogo -> Jogo
 atualizaJogo tempo jogo =
@@ -28,36 +29,35 @@ atualizaJogo tempo jogo =
             , portaisJogo = portaisAtualizados
             }
 
-
-
--- | Atualiza o comportamento das torres no jogo
-
-atualizaTorres :: [Torre] ->  [Inimigo] -> ([Torre], [Inimigo])
+atualizaTorres :: [Torre] -> [Inimigo] -> ([Torre], [Inimigo])
 atualizaTorres [] inimigos = ([], inimigos)
 atualizaTorres (torre:restoTorres) inimigos =
     let 
-        -- Inimigos no alcance da torre
-        inimigosAlvo = inimigosNoAlcance torre inimigos 
+        -- Identifica os inimigos no alcance
+        inimigosAlvo = inimigosNoAlcance torre inimigos
 
-        -- Determina os inimigos que serão atingidos (limite pela rajada)
-        inimigosAtingidos =  take (rajadaTorre torre) inimigosAlvo
+        -- Determina os inimigos atingidos, limitados pela rajada da torre
+        inimigosAtingidos = take (rajadaTorre torre) inimigosAlvo
 
-        -- Atualiza os inimigos atingidos (reduz a vida e aplica sinergias)
+        -- Aplica o dano aos inimigos atingidos
         inimigosAtualizados = foldr (atualizaInimigo torre) inimigos inimigosAtingidos
 
         -- Atualiza o tempo da torre
         torreAtualizada
-            | tempoTorre torre > 0 = torre { tempoTorre = tempoTorre torre - 1}
-            | null inimigosAtingidos = torre -- Torre pronta, mas sem inimigos para atingir
-            | otherwise = torre { tempoTorre = cicloTorre torre} -- Torre dispara e reinicia o ciclo
+            | tempoTorre torre > 0 = torre { tempoTorre = tempoTorre torre - 1 }
+            | not (null inimigosAtingidos) = torre { tempoTorre = cicloTorre torre }
+            | otherwise = torre
     in 
         let (outrasTorres, inimigosFinal) = atualizaTorres restoTorres inimigosAtualizados
         in (torreAtualizada : outrasTorres, inimigosFinal)
 
--- | Atualiza um inimigo quando atingido por uma torre 
+
 atualizaInimigo :: Torre -> Inimigo -> [Inimigo] -> [Inimigo]
 atualizaInimigo torre inimigo inimigos =
-    map (\i -> if i == inimigo then atingeInimigo torre i else i) inimigos
+  map (\i -> if posicaoInimigo i == posicaoInimigo inimigo
+             then atingeInimigo torre i
+             else i) inimigos
+
 
 -- | Atualiza o estado dos inimigos ativos e da base 
 atualizaInimigos :: Tempo -> Jogo -> Jogo

@@ -7,6 +7,7 @@ import Desenhar (tamanhoBloco)
 import Tarefa1 (posicaoValida)
 
 
+
 reageEventos :: Event -> ImmutableTowers -> ImmutableTowers
 -- Inicia o jogo
 reageEventos (EventKey (SpecialKey KeyEnter) Down _ _) it =
@@ -16,14 +17,14 @@ reageEventos (EventKey (SpecialKey KeyEnter) Down _ _) it =
 reageEventos (EventKey (SpecialKey KeyEsc) Down _ _) it =
     it { estadoJogo = Fim False }
 
--- Compra de Torre Tipo 1 (custo 100 créditos)
+-- Compra de Torre Tipo 1 (custo 50 créditos)
 reageEventos (EventKey (Char '1') Down _ _) it
     | creditos it >= 50 && torreEmPosicionamento it == Nothing =
         it { creditos = creditos it - 50,
              torreEmPosicionamento = Just (Torre (0, 0) 10 2 1 2 0 (Projetil Fogo (Finita 3))) }
     | otherwise = it
 
--- Compra de Torre Tipo 2 (custo 50 créditos)
+-- Compra de Torre Tipo 2 (custo 100 créditos)
 reageEventos (EventKey (Char '2') Down _ _) it
     | creditos it >= 100 && torreEmPosicionamento it == Nothing =
         it { creditos = creditos it - 100,
@@ -31,6 +32,7 @@ reageEventos (EventKey (Char '2') Down _ _) it
     | otherwise = it
 
 -- Posiciona a Torre (com clique do mouse)
+
 reageEventos (EventKey (MouseButton LeftButton) Down _ (x, y)) it =
     case torreEmPosicionamento it of
         Just torre ->
@@ -49,6 +51,6 @@ reageEventos (EventKey (MouseButton LeftButton) Down _ (x, y)) it =
         Nothing -> it -- Nenhuma torre em posicionamento
 
 
-
 -- Ignora outros eventos
 reageEventos _ it = it
+
