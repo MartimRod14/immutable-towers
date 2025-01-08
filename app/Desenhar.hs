@@ -110,7 +110,7 @@ desenhaBase imagens it =
       in Color corBase $ Translate
            (fromIntegral (snd (basePosition it)) * tamanhoBloco - 150)
            (150 - fromIntegral (fst (basePosition it)) * tamanhoBloco)
-           imgBase
+           (Scale 1.5 1.5 imgBase)
     Nothing -> Blank
 
 
@@ -154,8 +154,8 @@ desenhaPortais imagens portais =
 
 desenhaTextoComMoeda :: [(String, Picture)] -> Int -> Picture
 desenhaTextoComMoeda imagens creditos = Pictures
-  [ Translate (-800) 300 $ Scale 0.2 0.2 $ Text ("Créditos: " ++ show creditos), -- Texto com créditos
-    Translate (comprimentoTexto + 40) 310 imgMoeda  -- Moeda à direita com espaçamento
+  [ Translate (-800) 300 $ Scale 0.2 0.2 $ Text ("Creditos: " ++ show creditos), -- Texto com créditos
+    Translate (comprimentoTexto + 50) 310 imgMoeda  -- Moeda à direita com espaçamento
   ]
   where
     imgMoeda = case lookup "Moeda" imagens of

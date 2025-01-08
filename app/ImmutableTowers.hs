@@ -72,3 +72,4 @@ jogoInicial = Jogo { baseJogo = Base { vidaBase = 100, posicaoBase = (4, 5), cre
 
 iniciaOndaInimigos :: [(Float,Float)] -> [Posicao]
 iniciaOndaInimigos portais = map (\(x,y) -> (x,y)) portais
+

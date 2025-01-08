@@ -52,7 +52,7 @@ reageTempo tempo it
     atingiuBase inimigo posBase =
         let (xi, yi) = posicaoInimigo inimigo
             (xb, yb) = posBase
-        in round xi == round xb && round yi == round yb
+        in sqrt ((xi - xb)^2 + (yi - yb)^2) < 1 -- Verifica a distância
 
 
 atualizaInimigos :: Mapa -> Posicao -> [Inimigo] -> [Inimigo]
@@ -115,3 +115,4 @@ atualizaTempoOndas delta portais = map atualizaPortal portais
         portal { ondasPortal = map atualizaOnda ondas }
     atualizaOnda onda =
         onda { entradaOnda = max 0 (entradaOnda onda - delta) } -- Reduz o tempo restante para entrada
+
