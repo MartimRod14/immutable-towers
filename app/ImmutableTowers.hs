@@ -43,7 +43,7 @@ exemploMapa =
 lojaInicial :: Loja
 lojaInicial =
   [ (50, Torre { posicaoTorre = (0, 0),
-                  danoTorre = 10,
+                  danoTorre = 20,
                   alcanceTorre = 2,
                   rajadaTorre = 1,
                   cicloTorre = 2,

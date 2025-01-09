@@ -14,7 +14,6 @@ import Tarefa2
 
 data NomeImagem = RelvaImagem | TerraImagem | AguaImagem deriving (Eq, Ord, Show)
 
-
 -- Função para carregar as imagens
 loadImagens :: IO [(String, Picture)]
 loadImagens = do
@@ -34,6 +33,7 @@ loadImagens = do
            , ("Inimigo", imgInimigo)
            , ("Torre", imgTorre)
            , ("Portal", imgPortal)  
+           , ("Moeda", imgMoeda)
            , ("Moeda", imgMoeda)
            , ("Inimigo", imgInimigo)
 
@@ -194,12 +194,13 @@ buscaImagem nome imgs = case lookup nome imgs of
   Just img -> img
   Nothing  -> Blank
 
+
 desenhaBarraVida :: Inimigo -> Picture
 desenhaBarraVida inimigo =
-    let vida = max 0 (vidaInimigo inimigo)
-        proporcaoVida = vida / 100 -- Supondo vida máxima de 100
-        larguraTotal = 50
-        alturaBarra = 5
+    let vida = max 0 (vidaInimigo inimigo) -- Obtém a vida atual
+        proporcaoVida = vida / 100         -- Supondo que a vida máxima é 100
+        larguraTotal = 50                 -- Largura da barra
+        alturaBarra = 5                   -- Altura da barra
         cor = makeColor (1 - proporcaoVida) proporcaoVida 0 1 -- Gradiente de verde para vermelho
         (x, y) = posicaoInimigo inimigo
     in Translate (x * tamanhoBloco - 150) (150 - y * tamanhoBloco + 20) $ Color cor $ rectangleSolid (larguraTotal * proporcaoVida) alturaBarra

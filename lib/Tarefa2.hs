@@ -36,16 +36,15 @@ inimigosNoAlcance torre inimigos = verificaAlcance inimigos
           -- Posicao
           -- vida
           -- lista de Projetil ativos
--- Função principal para atualizar o estado do inimigo ao ser atingido por uma torre}
+-- Função principal para atualizar o estado do inimigo ao ser atingido por uma torre
+-- Verifica se o inimigo ainda está vivo antes de aplicar o dano
 
-
+-- | Aplica dano a um inimigo baseado na torre
 atingeInimigo :: Torre -> Inimigo -> Inimigo
 atingeInimigo torre inimigo =
-  inimigo {
-    vidaInimigo = novaVida (vidaInimigo inimigo) (danoTorre torre),
-    projeteisInimigo = atualizaSinergia (projetilTorre torre) (projeteisInimigo inimigo)
-  }
-
+    let danoAplicado = danoTorre torre
+        vidaRestante = max 0 (vidaInimigo inimigo - danoAplicado)
+    in inimigo { vidaInimigo = vidaRestante }
 
 novaVida :: Float -> Float -> Float
 novaVida vidaAtual dano = vidaAtual - dano

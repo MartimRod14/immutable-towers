@@ -2,7 +2,7 @@
 Module      : Tarefa3
 Description : Mecânica do Jogo
 Copyright   : Pedro Miguel de Abreu Argainha <a104351@alunos.uminho.pt>
-              Martim Amaral Silva Monteiro Rodrigues <a107320@alunos.uminho.pt>
+              Martim Amaral Silva Monteiro Rodrigues <a107320@alunos.uminho.pt
 
 
 Módulo para a realização da Tarefa 3 de LI1 em 2024/25.
@@ -28,35 +28,34 @@ atualizaJogo tempo jogo =
             { torresJogo = torresAtualizadas
             , portaisJogo = portaisAtualizados
             }
-
+            
 atualizaTorres :: [Torre] -> [Inimigo] -> ([Torre], [Inimigo])
 atualizaTorres [] inimigos = ([], inimigos)
 atualizaTorres (torre:restoTorres) inimigos =
     let 
-        -- Identifica os inimigos no alcance
+        -- Identifica os inimigos no alcance da torre
         inimigosAlvo = inimigosNoAlcance torre inimigos
 
-        -- Determina os inimigos atingidos, limitados pela rajada da torre
-        inimigosAtingidos = take (rajadaTorre torre) inimigosAlvo
-
-        -- Aplica o dano aos inimigos atingidos
-        inimigosAtualizados = foldr (atualizaInimigo torre) inimigos inimigosAtingidos
+        -- Aplica o dano diretamente aos inimigos no alcance
+        inimigosAtualizados = map (\i -> if i `elem` inimigosAlvo
+                                         then atingeInimigo torre i
+                                         else i) inimigos
 
         -- Atualiza o tempo da torre
         torreAtualizada
             | tempoTorre torre > 0 = torre { tempoTorre = tempoTorre torre - 1 }
-            | not (null inimigosAtingidos) = torre { tempoTorre = cicloTorre torre }
+            | not (null inimigosAlvo) = torre { tempoTorre = cicloTorre torre }
             | otherwise = torre
     in 
         let (outrasTorres, inimigosFinal) = atualizaTorres restoTorres inimigosAtualizados
         in (torreAtualizada : outrasTorres, inimigosFinal)
 
+atualizaInimigo :: Torre -> Inimigo -> Inimigo
+atualizaInimigo torre inimigo =
+    let danoAplicado = danoTorre torre
+        vidaRestante = max 0 (vidaInimigo inimigo - danoAplicado)
+    in inimigo { vidaInimigo = vidaRestante }
 
-atualizaInimigo :: Torre -> Inimigo -> [Inimigo] -> [Inimigo]
-atualizaInimigo torre inimigo inimigos =
-  map (\i -> if posicaoInimigo i == posicaoInimigo inimigo
-             then atingeInimigo torre i
-             else i) inimigos
 
 atualizaInimigos :: Tempo -> Jogo -> Jogo
 atualizaInimigos tempo jogo@Jogo { inimigosJogo, baseJogo } =
@@ -86,12 +85,15 @@ ajustaVelocidade (p:ps) velocidade = case tipoProjetil p of
     Resina -> max 0 (velocidade - 0.3) -- reduz velocidade
     _      -> ajustaVelocidade ps velocidade 
 
--- | Aplica dano contínuo por efeito de projéteis 
+
 aplicaDanoContinuo :: [Projetil] -> Float -> Tempo -> Float
 aplicaDanoContinuo [] vida _ = vida
-aplicaDanoContinuo (p:ps) vida tempo = case tipoProjetil p of
-    Fogo -> aplicaDanoContinuo ps (vida - tempo * 1.0) tempo -- 1 dano por segundo 
-    _    -> aplicaDanoContinuo ps vida tempo
+aplicaDanoContinuo (p:ps) vida tempo =
+    case tipoProjetil p of
+        Fogo   -> aplicaDanoContinuo ps (vida - tempo * 1.0) tempo -- Aplica 1 de dano por segundo
+        Gelo   -> aplicaDanoContinuo ps vida tempo                 -- Gelo não causa dano diretamente
+        Resina -> aplicaDanoContinuo ps vida tempo                 -- Resina não causa dano diretamente
+
 
 -- | Calcula a nova posição do inimigo baseado na direção e na distância 
 calculaNovaPosicao :: Posicao -> Direcao -> Float -> Posicao
@@ -111,8 +113,12 @@ processaInimigos (i:is) basePos
         let (restantes, butim, dano) = processaInimigos is basePos
         in (restantes, butim + butimInimigo i, dano) -- Soma o butim ganho
     | otherwise = 
-        let (restantes, butim, dano) = processaInimigos is basePos
-        in (i:restantes, butim, dano)
+        let 
+            totalDano = sum (map calculaDano (projeteisInimigo i)) -- Calcula o dano total causado pelos projéteis
+            vidaAtualizada = vidaInimigo i - totalDano -- Atualiza a vida do inimigo
+            inimigoAtualizado = i { vidaInimigo = max 0 vidaAtualizada } -- Garante que a vida não seja negativa
+            (restantes, butim, dano) = processaInimigos is basePos
+        in (inimigoAtualizado : restantes, butim, dano) -- Retorna inimigo atualizado e lista restante
 
 
 atingiuBase :: Inimigo -> Posicao -> Bool
@@ -182,4 +188,3 @@ calculaDano projetil =
 ajustaTempo :: Torre -> Torre
 ajustaTempo torre =
     torre { tempoTorre = max 0 (tempoTorre torre - 1) }
-
