@@ -1,9 +1,16 @@
 module Desenhar where
 
-import LI12425 (Mapa, Terreno(..), Torre(..), Inimigo(..), Jogo(..), inimigosJogo, Creditos, Loja, Base(..))
+import LI12425 (Mapa, Terreno(..), Torre(..), Inimigo(..), Jogo(..), inimigosJogo, Creditos, Loja, Base(..), Posicao)
 import Graphics.Gloss
+    ( Picture(Text, Scale, Blank, Color, Circle, Pictures, Translate),
+      green,
+      red,
+      yellow,
+      rectangleSolid,
+      makeColor,
+      loadBMP )
 import ImmutableTowers (ImmutableTowers (..), EstadoJogo(..))
-
+import Tarefa2
 
 data NomeImagem = RelvaImagem | TerraImagem | AguaImagem deriving (Eq, Ord, Show)
 
@@ -49,25 +56,23 @@ desenhaMenu = Pictures
 
 desenhaJogo :: [(String, Picture)] -> ImmutableTowers -> Picture
 desenhaJogo imagens it = Pictures
-  [ desenhaMapa (mapa it) imagens, -- Desenha o mapa
-    Translate (-100) 400 (Scale 0.2 0.2 (Text "Bem-vindo ao Jogo!")),
-    Pictures [desenhaTextoComMoeda imagens (creditos it)], -- Mostra os créditos
-    Translate (-600) (-100) $ desenhaLoja (loja it), -- Exibe a loja
-    Pictures (map (desenhaInimigoComVida imagens) (inimigosJogo (jogoAtual it))), -- Inimigos com barras de vida
-    Pictures (map desenhaBarraVida (inimigosJogo (jogoAtual it))), -- Barras dinâmicas para inimigos
-    case inimigosJogo (jogoAtual it) of
-    inimigo:_ -> desenhaBarraFixa inimigo -- Barra fixa no canto inferior esquerdo
-    _         -> Blank, -- Sem inimigos, sem barra fixa
+  [ desenhaMapa (mapa it) imagens,
     desenhaBase imagens it, -- Base do jogador
-    desenhaProjeteis imagens (torresJogo (jogoAtual it)), -- Projéteis
-    case torreEmPosicionamento it of  
+    Translate (-100) 400 (Scale 0.2 0.2 (Text "Bem-vindo ao Jogo!")),
+    Pictures [desenhaTextoComMoeda imagens (creditos it)],
+    Translate (-600) (-100) $ desenhaLoja (loja it),
+    Pictures (map (desenhaInimigoComVida imagens) (inimigosJogo (jogoAtual it))),
+    Pictures (map desenhaBarraVida (inimigosJogo (jogoAtual it))),
+    desenhaProjeteis imagens (torres it) (inimigosJogo (jogoAtual it)),
+    case torreEmPosicionamento it of
         Just _ -> Translate (-300) (-400) (Scale 0.3 0.3 (Text "Escolha um bloco para posicionar a torre!"))
         Nothing -> Blank,
-    Pictures (map (desenhaTorre imagens) (torres it)), -- Torres posicionadas
-    desenhaBarraVidaBase it,  -- Adiciona a barra de vida da base
-    desenhaPortais imagens (portais it), -- Portais
-    desenhaInimigos imagens (inimigosJogo (jogoAtual it)) -- Inimigos
+    Pictures (map (desenhaTorre imagens) (torres it)),
+    desenhaBarraVidaBase it,
+    desenhaPortais imagens (portais it),
+    desenhaInimigos imagens (inimigosJogo (jogoAtual it))
   ]
+
 
 
 desenhaInimigoComVida :: [(String, Picture)] -> Inimigo -> Picture
@@ -199,13 +204,25 @@ desenhaBarraVida inimigo =
         (x, y) = posicaoInimigo inimigo
     in Translate (x * tamanhoBloco - 150) (150 - y * tamanhoBloco + 20) $ Color cor $ rectangleSolid (larguraTotal * proporcaoVida) alturaBarra
 
-
-desenhaProjeteis :: [(String, Picture)] -> [Torre] -> Picture
-desenhaProjeteis imagens torres =
+desenhaProjeteis :: [(String, Picture)] -> [Torre] -> [Inimigo] -> Picture
+desenhaProjeteis imagens torres inimigos =
     Pictures
-      [ Translate (x * tamanhoBloco - 150) (150 - y * tamanhoBloco) $ Color red $ Circle 5
-      | Torre { posicaoTorre = (x, y), tempoTorre = 0 } <- torres
+      [ desenhaProjetil (x, y) (tx, ty)
+      | Torre { posicaoTorre = (tx, ty), tempoTorre = 0 } <- torres,  -- Apenas torres prontas para disparar
+        Inimigo { posicaoInimigo = (x, y) } <- inimigos,              -- Considera inimigos no mapa
+        distancia (tx, ty) (x, y) <= alcanceTorre (head torres)       -- Apenas inimigos no alcance
       ]
+  where
+    -- Função auxiliar para desenhar um único projétil
+    desenhaProjetil :: Posicao -> Posicao -> Picture
+    desenhaProjetil (xInimigo, yInimigo) (xTorre, yTorre) =
+        let dx = xInimigo - xTorre
+            dy = yInimigo - yTorre
+            -- Calcula uma posição intermediária para simular movimento
+            (xProj, yProj) = (xTorre + dx * 0.5, yTorre + dy * 0.5)
+        in Translate (xProj * tamanhoBloco - 150) (150 - yProj * tamanhoBloco) $
+           Color red $ Circle 5 -- Desenha o projétil
+
 
 
 desenhaBarraFixa :: Inimigo -> Picture
