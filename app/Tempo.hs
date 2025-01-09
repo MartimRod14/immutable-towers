@@ -1,11 +1,30 @@
 module Tempo where
 
-import LI12425 (Mapa, Torre(..), Posicao, Inimigo(..), Portal(..), posicaoPortal, ondasPortal, Onda(..), inimigosOnda, cicloOnda, tempoOnda, entradaOnda, inimigosJogo, portaisJogo, torresJogo, Base(..), baseJogo, vidaBase)
+import LI12425
+    ( Mapa,
+      Torre(..),
+      Posicao,
+      Inimigo(..),
+      Portal(..),
+      posicaoPortal,
+      ondasPortal,
+      Onda(..),
+      inimigosOnda,
+      cicloOnda,
+      tempoOnda,
+      entradaOnda,
+      inimigosJogo,
+      portaisJogo,
+      torresJogo,
+      Base(..),
+      baseJogo,
+      vidaBase,
+      Tempo )
 
 import ImmutableTowers (ImmutableTowers (..), EstadoJogo(..))
-import LI12425 (Tempo) 
 import Tarefa3 (atualizaJogo,processaInimigos)
-import Tarefa1 
+import Tarefa1
+    ( adjacentes, posicaoSobreTerra, posicaoValida, validaTorres )
 import Tarefa2 (distancia)
 import Data.List (minimumBy)
 import Data.Function (on)
@@ -18,11 +37,11 @@ reageTempo tempo it
             torresValidas = validaTorres (mapa it) (torresJogo jogoAtualizado) -- Verifica torres válidas
 
             -- Move os inimigos existentes e aplica danos contínuos
-            inimigosAtualizados = 
-                filter ((> 0) . vidaInimigo) $ 
-                atualizaInimigos (mapa it) basePos $ 
+            inimigosAtualizados =
+                filter ((> 0) . vidaInimigo) $
+                atualizaInimigos (mapa it) basePos $
                 aplicaDanoTorres (torresJogo jogoAtualizado) (inimigosJogo jogoAtualizado)
-           
+
             -- Processa os inimigos que atingiram a base
             (inimigosRestantes, danoBase) = foldl processaInimigo ([], 0) inimigosAtualizados
 
@@ -43,7 +62,7 @@ reageTempo tempo it
             then it { estadoJogo = Fim False } -- Termina o jogo se as torres não forem válidas ou a base estiver sem vida
             else it { jogoAtual = jogoFinal }
     | otherwise = it
-  where 
+  where
     basePos = (fromIntegral bx, fromIntegral by)
       where (bx, by) = basePosition it
 
@@ -59,7 +78,7 @@ reageTempo tempo it
         in sqrt ((xi - xb)^2 + (yi - yb)^2) < 1 -- Verifica a distância
 
 atualizaInimigos :: Mapa -> Posicao -> [Inimigo] -> [Inimigo]
-atualizaInimigos mapa basePos inimigos = 
+atualizaInimigos mapa basePos inimigos =
   filter (not . chegouNaBase basePos) (map (moveInimigo mapa basePos) inimigos)
 
 chegouNaBase :: Posicao -> Inimigo -> Bool
@@ -106,7 +125,7 @@ extraiInimigosDosPortais portal@(Portal { ondasPortal = (onda:resto) }) =
     else ([], portal { ondasPortal = (onda { entradaOnda = entradaOnda onda - 1 }):resto })
 
 atualizaTempoOndas :: Tempo -> [Portal] -> [Portal]
-atualizaTempoOndas delta portais = map atualizaPortal portais
+atualizaTempoOndas delta = map atualizaPortal
   where
     atualizaPortal portal@(Portal { ondasPortal = ondas }) =
         portal { ondasPortal = map atualizaOnda ondas }
@@ -118,7 +137,6 @@ aplicaDanoTorres torres inimigos =
     foldl (flip aplicaDanoTorre) inimigos torres
 
 aplicaDanoTorre :: Torre -> [Inimigo] -> [Inimigo]
-aplicaDanoTorre torre inimigos = 
-     map (\inimigo -> if distancia (posicaoTorre torre) (posicaoInimigo inimigo) <= alcanceTorre torre
+aplicaDanoTorre torre = map (\inimigo -> if distancia (posicaoTorre torre) (posicaoInimigo inimigo) <= alcanceTorre torre
                      then inimigo { vidaInimigo = max 0 (vidaInimigo inimigo - danoTorre torre) }
-                     else inimigo) inimigos
+                     else inimigo)
