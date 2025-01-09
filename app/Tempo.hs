@@ -18,8 +18,11 @@ reageTempo tempo it
             torresValidas = validaTorres (mapa it) (torresJogo jogoAtualizado) -- Verifica torres válidas
 
             -- Move os inimigos existentes e aplica danos contínuos
-            inimigosAtualizados = atualizaInimigos (mapa it) basePos (inimigosJogo jogoAtualizado)
-
+            inimigosAtualizados = 
+                filter ((> 0) . vidaInimigo) $ 
+                atualizaInimigos (mapa it) basePos $ 
+                aplicaDanoTorres (torresJogo jogoAtualizado) (inimigosJogo jogoAtualizado)
+           
             -- Processa os inimigos que atingiram a base
             (inimigosRestantes, danoBase) = foldl processaInimigo ([], 0) inimigosAtualizados
 
@@ -55,8 +58,6 @@ reageTempo tempo it
             (xb, yb) = posBase
         in sqrt ((xi - xb)^2 + (yi - yb)^2) < 1 -- Verifica a distância
 
-
-
 atualizaInimigos :: Mapa -> Posicao -> [Inimigo] -> [Inimigo]
 atualizaInimigos mapa basePos inimigos = 
   filter (not . chegouNaBase basePos) (map (moveInimigo mapa basePos) inimigos)
@@ -64,7 +65,6 @@ atualizaInimigos mapa basePos inimigos =
 chegouNaBase :: Posicao -> Inimigo -> Bool
 chegouNaBase (bx, by) (Inimigo (ix, iy) _ _ _ _ _ _) =
   sqrt ((bx - ix)^2 + (by - iy)^2) < 0.1 -- Considera o inimigo na base se estiver muito próximo
-
 
 moveInimigo :: Mapa -> Posicao -> Inimigo -> Inimigo
 moveInimigo mapa base inimigo@(Inimigo (x, y) _ vida vel ataque butim efeitos)
@@ -97,11 +97,6 @@ moveInimigo mapa base inimigo@(Inimigo (x, y) _ vida vel ataque butim efeitos)
     -- Calcula a distância euclidiana
     distancia (x1, y1) (x2, y2) = sqrt ((x2 - x1)^2 + (y2 - y1)^2)
 
-
-
-
-
-
 extraiInimigosDosPortais :: Portal -> ([Inimigo], Portal)
 extraiInimigosDosPortais portal@(Portal { posicaoPortal = pos, ondasPortal = [] }) =
     ([], portal) -- Sem ondas, nada é extraído
@@ -119,11 +114,11 @@ atualizaTempoOndas delta portais = map atualizaPortal portais
         onda { entradaOnda = max 0 (entradaOnda onda - delta) } -- Reduz o tempo restante para entrada
 
 aplicaDanoTorres :: [Torre] -> [Inimigo] -> [Inimigo]
-aplicaDanoTorres torres inimigos = 
-    foldl (\inimigosAtualizados torre -> aplicaDanoTorre torre inimigosAtualizados) inimigos torres
+aplicaDanoTorres torres inimigos =
+    foldl (flip aplicaDanoTorre) inimigos torres
 
 aplicaDanoTorre :: Torre -> [Inimigo] -> [Inimigo]
 aplicaDanoTorre torre inimigos = 
-    map (\inimigo -> if distancia (posicaoTorre torre) (posicaoInimigo inimigo) <= alcanceTorre torre
+     map (\inimigo -> if distancia (posicaoTorre torre) (posicaoInimigo inimigo) <= alcanceTorre torre
                      then inimigo { vidaInimigo = max 0 (vidaInimigo inimigo - danoTorre torre) }
                      else inimigo) inimigos

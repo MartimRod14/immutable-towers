@@ -29,7 +29,7 @@ atualizaJogo tempo jogo =
             , portaisJogo = portaisAtualizados
             }
 
-atualizaTorres :: [Torre] -> [Inimigo] -> ([Torre], [Inimigo])
+-- Removendo a definição duplicada da função atualizaTorres
 atualizaTorres [] inimigos = ([], inimigos)
 atualizaTorres (torre:restoTorres) inimigos =
     let 

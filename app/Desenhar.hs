@@ -204,24 +204,28 @@ desenhaBarraVida inimigo =
         (x, y) = posicaoInimigo inimigo
     in Translate (x * tamanhoBloco - 150) (150 - y * tamanhoBloco + 20) $ Color cor $ rectangleSolid (larguraTotal * proporcaoVida) alturaBarra
 
+
 desenhaProjeteis :: [(String, Picture)] -> [Torre] -> [Inimigo] -> Picture
 desenhaProjeteis imagens torres inimigos =
     Pictures
-      [ desenhaProjetil (x, y) (tx, ty)
-      | Torre { posicaoTorre = (tx, ty), tempoTorre = 0 } <- torres,  -- Apenas torres prontas para disparar
-        Inimigo { posicaoInimigo = (x, y) } <- inimigos,              -- Considera inimigos no mapa
-        distancia (tx, ty) (x, y) <= alcanceTorre (head torres)       -- Apenas inimigos no alcance
+      [ desenhaProjetil (posicaoInimigo inimigo) (posicaoTorre torre)
+      | torre <- torres, tempoTorre torre == 0, -- Apenas torres prontas para disparar
+        inimigo <- inimigos, -- Considera todos os inimigos
+        distancia (posicaoTorre torre) (posicaoInimigo inimigo) <= alcanceTorre torre -- Apenas inimigos no alcance
       ]
   where
-    -- Função auxiliar para desenhar um único projétil
+    -- Função auxiliar para desenhar um único projétil indo rapidamente até o inimigo
     desenhaProjetil :: Posicao -> Posicao -> Picture
     desenhaProjetil (xInimigo, yInimigo) (xTorre, yTorre) =
-        let dx = xInimigo - xTorre
+        let 
+            dx = xInimigo - xTorre
             dy = yInimigo - yTorre
-            -- Calcula uma posição intermediária para simular movimento
-            (xProj, yProj) = (xTorre + dx * 0.5, yTorre + dy * 0.5)
-        in Translate (xProj * tamanhoBloco - 150) (150 - yProj * tamanhoBloco) $
-           Color red $ Circle 5 -- Desenha o projétil
+            -- Projéteis se movem diretamente para o inimigo
+            velocidade = 1.5 -- Ajuste o fator de velocidade conforme necessário
+            (xProj, yProj) = (xTorre + dx * velocidade, yTorre + dy * velocidade)
+        in Color red $ Translate (xProj * tamanhoBloco - 150) (150 - yProj * tamanhoBloco) (Circle 5) -- Desenha o projétil
+
+
 
 
 
