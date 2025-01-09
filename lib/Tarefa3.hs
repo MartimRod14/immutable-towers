@@ -58,15 +58,16 @@ atualizaInimigo torre inimigo inimigos =
              then atingeInimigo torre i
              else i) inimigos
 
-
--- | Atualiza o estado dos inimigos ativos e da base 
 atualizaInimigos :: Tempo -> Jogo -> Jogo
 atualizaInimigos tempo jogo@Jogo { inimigosJogo, baseJogo } =
-    let inimigosAtualizados = map (aplicaMovimentoInimigo tempo) inimigosJogo
-        (inimigosRestantes, butimGanho, danoBase) = processaInimigos inimigosAtualizados
+    let 
+        basePos = posicaoBase baseJogo -- Use o campo correto
+        inimigosAtualizados = map (aplicaMovimentoInimigo tempo) inimigosJogo
+        (inimigosRestantes, butimGanho, danoBase) = processaInimigos inimigosAtualizados basePos
         novaBase = baseJogo { vidaBase = vidaBase baseJogo - fromIntegral danoBase
                             , creditosBase = creditosBase baseJogo + butimGanho }
-    in jogo { inimigosJogo = inimigosRestantes, baseJogo = novaBase }
+    in 
+        jogo { inimigosJogo = inimigosRestantes, baseJogo = novaBase }
 
 
 -- | Atualiza a posição de um inimigo aplicando efeitos ativos 
@@ -100,20 +101,24 @@ calculaNovaPosicao (x, y) direcao deslocamento = case direcao of
     Este -> (x + deslocamento, y)
     Oeste -> (x - deslocamento, y)
 
--- | Processa os inimigos para determinar quais continuam no jogo 
-processaInimigos :: [Inimigo] -> ([Inimigo], Int, Int)
-processaInimigos [] = ([], 0, 0)
-processaInimigos (i:is)
-    | atingiuBase i = let (restantes, butim, dano) = processaInimigos is 
-                      in (restantes, butim, dano + round (ataqueInimigo i))
-    | foiEliminado i = let (restantes, butim, dano) = processaInimigos is 
-                       in (restantes, butim + butimInimigo i, dano)
-    | otherwise = let (restantes, butim, dano) = processaInimigos is
-                  in (i:restantes, butim, dano)
+processaInimigos :: [Inimigo] -> Posicao -> ([Inimigo], Int, Int)
+processaInimigos [] _ = ([], 0, 0)
+processaInimigos (i:is) basePos
+    | atingiuBase i basePos = 
+        let (restantes, butim, dano) = processaInimigos is basePos
+        in (restantes, butim, dano + round (ataqueInimigo i)) -- Soma o dano causado pelo inimigo
+    | foiEliminado i = 
+        let (restantes, butim, dano) = processaInimigos is basePos
+        in (restantes, butim + butimInimigo i, dano) -- Soma o butim ganho
+    | otherwise = 
+        let (restantes, butim, dano) = processaInimigos is basePos
+        in (i:restantes, butim, dano)
 
--- | Verifica se o inimigo atingiu a base 
-atingiuBase :: Inimigo -> Bool 
-atingiuBase Inimigo {posicaoInimigo = (x,y)} = x <= 0 || y <= 0 -- Exemplo de lógica, ajustar conforme necessário
+
+atingiuBase :: Inimigo -> Posicao -> Bool
+atingiuBase Inimigo {posicaoInimigo = (ix, iy)} (bx, by) =
+    sqrt ((bx - ix) ** 2 + (by - iy) ** 2) < 1 -- Verifica se está muito próximo
+
 
 -- | Verifica se o inimigo foi eliminado 
 foiEliminado :: Inimigo -> Bool 
