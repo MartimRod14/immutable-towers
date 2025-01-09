@@ -104,7 +104,7 @@ extraiInimigosDosPortais :: Portal -> ([Inimigo], Portal)
 extraiInimigosDosPortais portal@(Portal { posicaoPortal = pos, ondasPortal = [] }) =
     ([], portal) -- Sem ondas, nada é extraído
 extraiInimigosDosPortais portal@(Portal { ondasPortal = (onda:resto) }) =
-    if entradaOnda onda <= 0 -- Verifica se a onda está pronta para liberar inimigos
+    if entradaOnda onda <= 0 && tempoOnda onda <= 0 -- Verifica se a onda está pronta para liberar inimigos
     then (inimigosOnda onda, portal { ondasPortal = resto }) -- Remove inimigos e atualiza a onda
     else ([], portal { ondasPortal = (onda { entradaOnda = entradaOnda onda - 1 }):resto })
 

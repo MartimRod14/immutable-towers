@@ -1,4 +1,4 @@
-{-|
+ {-|
 Module      : Tarefa1
 Description : Invariantes do Jogo
 Copyright   : Pedro Miguel de Abreu Argainha <a104351@alunos.uminho.pt>

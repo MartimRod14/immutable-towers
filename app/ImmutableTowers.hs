@@ -59,16 +59,39 @@ lojaInicial =
   ]
 
 jogoInicial :: Jogo
-jogoInicial = Jogo { baseJogo = Base { vidaBase = 100, posicaoBase = (4, 5), creditosBase = 100 },
-                         portaisJogo = [Portal { posicaoPortal = (2, 1),
-                                                 ondasPortal = [Onda { inimigosOnda = [Inimigo (2, 1) Sul 50 0.01 10 10 []],
-                                                                       cicloOnda = 1,
-                                                                       tempoOnda = 0,
-                                                                       entradaOnda = 0 }] }],
-                         torresJogo = [],
-                         mapaJogo = exemploMapa,
-                         inimigosJogo = [], -- Lista inicial de inimigos
-                         lojaJogo = lojaInicial }
+jogoInicial = Jogo
+  { baseJogo = Base { vidaBase = 100, posicaoBase = (4, 5), creditosBase = 100 },
+    portaisJogo =
+      [ Portal
+          { posicaoPortal = (2, 1),
+            ondasPortal =
+              [ Onda
+                  { inimigosOnda =
+                      [ Inimigo (2, 1) Sul 50 0.01 30 10 [], -- Primeiro bárbaro
+                        Inimigo (2, 1) Sul 50 0.01 30 10 [] -- Segundo bárbaro, com entradaOnda ajustada
+                      ],
+                    cicloOnda = 2, -- Intervalo de 2 segundos entre bárbaros
+                    tempoOnda = 1, -- Tempo restante até a onda começar
+                    entradaOnda = 1 -- Primeiro bárbaro entra após 1 segundo
+                  },
+                  Onda
+                  { inimigosOnda =
+                      [ Inimigo (2, 1) Sul 50 0.01 30 10 [] -- Segundo bárbaro
+                      ],
+                    cicloOnda = 2,
+                    tempoOnda = 1,
+                    entradaOnda = 2 -- Segundo bárbaro entra após 2 segundos
+                  }
+              ]
+          }
+      ],
+    torresJogo = [],
+    mapaJogo = exemploMapa,
+    inimigosJogo = [], -- Lista inicial de inimigos
+    lojaJogo = lojaInicial
+  }
+
+
 
 iniciaOndaInimigos :: [(Float,Float)] -> [Posicao]
 iniciaOndaInimigos portais = map (\(x,y) -> (x,y)) portais
