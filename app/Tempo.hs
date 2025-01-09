@@ -1,11 +1,12 @@
 module Tempo where
 
-import LI12425 (Mapa, Posicao, Inimigo(..), Portal(..), posicaoPortal, ondasPortal, Onda(..), inimigosOnda, cicloOnda, tempoOnda, entradaOnda, inimigosJogo, portaisJogo, torresJogo, Base(..), baseJogo, vidaBase)
+import LI12425 (Mapa, Torre(..), Posicao, Inimigo(..), Portal(..), posicaoPortal, ondasPortal, Onda(..), inimigosOnda, cicloOnda, tempoOnda, entradaOnda, inimigosJogo, portaisJogo, torresJogo, Base(..), baseJogo, vidaBase)
 
 import ImmutableTowers (ImmutableTowers (..), EstadoJogo(..))
 import LI12425 (Tempo) 
-import Tarefa3 (atualizaJogo)
+import Tarefa3 (atualizaJogo,processaInimigos)
 import Tarefa1 
+import Tarefa2 (distancia)
 import Data.List (minimumBy)
 import Data.Function (on)
 
@@ -53,6 +54,7 @@ reageTempo tempo it
         let (xi, yi) = posicaoInimigo inimigo
             (xb, yb) = posBase
         in sqrt ((xi - xb)^2 + (yi - yb)^2) < 1 -- Verifica a distância
+
 
 
 atualizaInimigos :: Mapa -> Posicao -> [Inimigo] -> [Inimigo]
@@ -115,3 +117,13 @@ atualizaTempoOndas delta portais = map atualizaPortal portais
         portal { ondasPortal = map atualizaOnda ondas }
     atualizaOnda onda =
         onda { entradaOnda = max 0 (entradaOnda onda - delta) } -- Reduz o tempo restante para entrada
+
+aplicaDanoTorres :: [Torre] -> [Inimigo] -> [Inimigo]
+aplicaDanoTorres torres inimigos = 
+    foldl (\inimigosAtualizados torre -> aplicaDanoTorre torre inimigosAtualizados) inimigos torres
+
+aplicaDanoTorre :: Torre -> [Inimigo] -> [Inimigo]
+aplicaDanoTorre torre inimigos = 
+    map (\inimigo -> if distancia (posicaoTorre torre) (posicaoInimigo inimigo) <= alcanceTorre torre
+                     then inimigo { vidaInimigo = max 0 (vidaInimigo inimigo - danoTorre torre) }
+                     else inimigo) inimigos

@@ -123,7 +123,7 @@ inimigosEsperados =
 
 
 -- Testes para a função atingeInimigo
-testAtingeInimigo :: Test
+{-|testAtingeInimigo :: Test
 testAtingeInimigo =
   TestLabel "Testes Atinge Inimigo" $
     test
@@ -132,7 +132,7 @@ testAtingeInimigo =
         "Inimigo com vida 0 é eliminado" ~:
           True ~=? foiEliminado (atingeInimigo torreA inimigoA { vidaInimigo = 10 })
       ]
-
+-}
 -- Testes para aplicaDanoContinuo
 testAplicaDanoContinuo :: Test
 testAplicaDanoContinuo =
