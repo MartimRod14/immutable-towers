@@ -53,4 +53,3 @@ reageEventos (EventKey (MouseButton LeftButton) Down _ (x, y)) it =
 
 -- Ignora outros eventos
 reageEventos _ it = it
-

@@ -64,13 +64,15 @@ inimigosNoAlcance torre inimigos = verificaAlcance inimigos
 
 
 -- Função principal para atualizar o estado do inimigo ao ser atingido por uma torre}
-
 atingeInimigo :: Torre -> Inimigo -> Inimigo
-atingeInimigo torre inimigo =
-  inimigo {
-    vidaInimigo = novaVida (vidaInimigo inimigo) (danoTorre torre),
-    projeteisInimigo = atualizaSinergia (projetilTorre torre) (projeteisInimigo inimigo)
-  }
+atingeInimigo torre inimigo@Inimigo { vidaInimigo, projeteisInimigo } =
+    let
+        -- Calcula o novo valor da vida do inimigo
+        novaVida = max 0 (vidaInimigo - danoTorre torre)
+        -- Adiciona os efeitos do projétil da torre
+        novosProjeteis = atualizaSinergia (projetilTorre torre) projeteisInimigo
+    in
+        inimigo { vidaInimigo = novaVida, projeteisInimigo = novosProjeteis }
 
 
 novaVida :: Float -> Float -> Float
@@ -136,19 +138,17 @@ separaTipo tipo (proj:resto)
   | otherwise = let (iguais, diferentes) = separaTipo tipo resto
                 in (iguais, proj:diferentes)
 
-
 atualizaSinergia :: Projetil -> [Projetil] -> [Projetil]
 atualizaSinergia projTorre projAtivos
-  | existe Fogo projAtivos && existe Gelo projAtivos =
-      removeTipo Fogo (removeTipo Gelo projAtivos) -- Regra i
-  | existe Fogo projAtivos && existe Resina projAtivos =
-      dobraDuracao Fogo (removeTipo Resina projAtivos) -- Regra ii
-  | otherwise =
-      let tipo = tipoProjetil projTorre
-          novosProjeteis = combinaDuracaoProjetil tipo projAtivos
-      in if existe tipo projAtivos
-            then novosProjeteis -- Se já existe, não adiciona duplicado
-            else projTorre : novosProjeteis -- Adiciona o novo projétil se não existe
+    | existe Fogo projAtivos && existe Gelo projAtivos =
+        removeTipo Fogo (removeTipo Gelo projAtivos) -- Fogo e Gelo cancelam
+    | existe Fogo projAtivos && existe Resina projAtivos =
+        dobraDuracao Fogo (removeTipo Resina projAtivos) -- Fogo e Resina dobram duração do Fogo
+    | otherwise =
+        let tipo = tipoProjetil projTorre
+        in if existe tipo projAtivos
+           then projAtivos -- Não adiciona projétil duplicado
+           else projTorre : projAtivos -- Adiciona projétil se ainda não está presente
 
 
 

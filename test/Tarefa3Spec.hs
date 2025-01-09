@@ -122,7 +122,30 @@ inimigosEsperados =
     ]
 
 
--- Testes para atualizaJogo
+-- Testes para a função atingeInimigo
+testAtingeInimigo :: Test
+testAtingeInimigo =
+  TestLabel "Testes Atinge Inimigo" $
+    test
+      [ "Inimigo perde vida ao ser atacado" ~:
+          inimigoA { vidaInimigo = 90 } ~=? atingeInimigo torreA inimigoA,
+        "Inimigo com vida 0 é eliminado" ~:
+          True ~=? foiEliminado (atingeInimigo torreA inimigoA { vidaInimigo = 10 })
+      ]
+
+-- Testes para aplicaDanoContinuo
+testAplicaDanoContinuo :: Test
+testAplicaDanoContinuo =
+  TestLabel "Testes Aplica Dano Contínuo" $
+    test
+      [ "Inimigo com projétil de fogo perde vida ao longo do tempo" ~:
+          let inimigoComFogo = inimigoA { projeteisInimigo = [Projetil Fogo (Finita 3)] }
+          in aplicaDanoContinuo (projeteisInimigo inimigoComFogo) (vidaInimigo inimigoComFogo) 1 ~=? 99,
+        "Inimigo com projétil de gelo não perde vida" ~:
+          let inimigoComGelo = inimigoA { projeteisInimigo = [Projetil Gelo (Finita 3)] }
+          in aplicaDanoContinuo (projeteisInimigo inimigoComGelo) (vidaInimigo inimigoComGelo) 1 ~=? 100
+      ]
+
 testAtualizaJogo :: Test
 testAtualizaJogo =
   TestLabel "Testes Atualiza Jogo" $

@@ -115,4 +115,3 @@ atualizaTempoOndas delta portais = map atualizaPortal portais
         portal { ondasPortal = map atualizaOnda ondas }
     atualizaOnda onda =
         onda { entradaOnda = max 0 (entradaOnda onda - delta) } -- Reduz o tempo restante para entrada
-
