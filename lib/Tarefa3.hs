@@ -29,7 +29,7 @@ atualizaJogo tempo jogo =
             , portaisJogo = portaisAtualizados
             }
 
--- Removendo a definição duplicada da função atualizaTorres
+atualizaTorres :: [Torre] -> [Inimigo] -> ([Torre], [Inimigo])
 atualizaTorres [] inimigos = ([], inimigos)
 atualizaTorres (torre:restoTorres) inimigos =
     let 
@@ -67,6 +67,7 @@ atualizaInimigos tempo jogo@Jogo { inimigosJogo, baseJogo } =
         novaBase = baseJogo { vidaBase = vidaBase baseJogo - fromIntegral danoBase
                             , creditosBase = creditosBase baseJogo + butimGanho }
     in jogo { inimigosJogo = inimigosRestantes, baseJogo = novaBase }
+
 
 -- | Atualiza a posição de um inimigo aplicando efeitos ativos 
 aplicaMovimentoInimigo :: Tempo -> Inimigo -> Inimigo 
