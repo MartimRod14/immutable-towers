@@ -15,19 +15,13 @@ reageTempo :: Tempo -> ImmutableTowers -> ImmutableTowers
 reageTempo tempo it
     | estadoJogo it == JogoAtivo =
         let 
-            -- Atualiza o jogo, mas mantém os inimigos intactos
-            jogoAtualizado = atualizaJogo tempo (jogoAtual it)
-
-            -- Move os inimigos no mapa
+            jogoAtualizado = atualizaJogo tempo (jogoAtual it) { torresJogo = torres it } -- Sincroniza torres
             inimigosMovimentados = map (moveInimigo (mapa it) basePos) (inimigosJogo jogoAtualizado)
-
-            -- Atualiza o jogo com os inimigos movimentados
             jogoFinal = jogoAtualizado { inimigosJogo = inimigosMovimentados }
         in 
             it { jogoAtual = jogoFinal }
     | otherwise = it
   where 
-    -- Posição da base no mapa
     basePos = (fromIntegral bx, fromIntegral by)
       where (bx, by) = basePosition it
 

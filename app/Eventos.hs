@@ -37,18 +37,19 @@ reageEventos (EventKey (MouseButton LeftButton) Down _ (x, y)) it =
     case torreEmPosicionamento it of
         Just torre ->
             let
-                -- Ajusta o clique deslocando 25 unidades para a esquerda
                 xCorrigido = x - 25
-                yCorrigido = y 
-                -- Calcula a posição ajustada para coluna e linha
+                yCorrigido = y
                 coluna = round ((xCorrigido + (tamanhoBloco * fromIntegral (length (head (mapa it))) / 2)) / tamanhoBloco - 0.5)
                 linha = round (((tamanhoBloco * fromIntegral (length (mapa it)) / 2) - yCorrigido) / tamanhoBloco - 0.5)
+                posicaoNova = (fromIntegral coluna, fromIntegral linha)
             in 
-                if posicaoValida (mapa it) linha coluna && (mapa it !! linha !! coluna == Relva)
-                  then it { torres = torres it ++ [torre { posicaoTorre = (fromIntegral coluna, fromIntegral linha) }],
-                            torreEmPosicionamento = Nothing }
-                  else it -- Não posiciona se a posição não for válida
-        Nothing -> it -- Nenhuma torre em posicionamento
+                if posicaoValida (mapa it) linha coluna 
+                   && (mapa it !! linha !! coluna == Relva)
+                   && not (any (\t -> posicaoTorre t == posicaoNova) (torres it)) -- Verifica sobreposição
+                then it { torres = torres it ++ [torre { posicaoTorre = posicaoNova }],
+                          torreEmPosicionamento = Nothing }
+                else it -- Não posiciona se inválido
+        Nothing -> it
 
 
 -- Ignora outros eventos

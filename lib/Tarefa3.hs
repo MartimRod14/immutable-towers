@@ -12,24 +12,34 @@ module Tarefa3 where
 import LI12425
 import Tarefa2 
 import Data.Maybe
-
+import Debug.Trace
 
 -- | Atualiza o estado do jogo com base no tempo decorrido.
+import Debug.Trace (trace)
+
 atualizaJogo :: Tempo -> Jogo -> Jogo
 atualizaJogo tempo jogo
     | tempo == 0 = jogo -- Não faz alterações se o tempo for 0
     | otherwise =
         let 
-            (torresAtualizadas, inimigosAtualizados) = atualizaTorres (torresJogo jogo) (inimigosJogo jogo)
-            (portaisAtualizados, novosInimigos) = atualizaPortais tempo (portaisJogo jogo) inimigosAtualizados
-            jogoComInimigosAtualizados = atualizaInimigos tempo jogo { inimigosJogo = novosInimigos }
+            -- Atualiza torres e inimigos
+            (torresAtualizadas, inimigosAtualizados) = 
+                atualizaTorres (torresJogo jogo) (inimigosJogo jogo)
+            
+            -- Atualiza portais e novos inimigos
+            (portaisAtualizados, novosInimigos) = 
+                atualizaPortais tempo (portaisJogo jogo) inimigosAtualizados
+            
+            -- Atualiza movimentos e efeitos dos inimigos
+            jogoComInimigosAtualizados = 
+                atualizaInimigos tempo jogo { inimigosJogo = novosInimigos }
         in 
             jogoComInimigosAtualizados 
                 { torresJogo = torresAtualizadas
                 , portaisJogo = portaisAtualizados
                 }
 
-            
+
 atualizaTorres :: [Torre] -> [Inimigo] -> ([Torre], [Inimigo])
 atualizaTorres [] inimigos = ([], inimigos)
 atualizaTorres (torre:restoTorres) inimigos =
@@ -100,7 +110,7 @@ aplicaDanoContinuo :: [Projetil] -> Float -> Tempo -> Float
 aplicaDanoContinuo [] vida _ = vida
 aplicaDanoContinuo (p:ps) vida tempo =
     let dano = case tipoProjetil p of
-                 Fogo   -> tempo * 1.0
+                 Fogo   -> tempo * 0.5
                  Gelo   -> 0.0
                  Resina -> 0.0
     in aplicaDanoContinuo ps (vida - dano) tempo
