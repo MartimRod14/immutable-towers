@@ -11,23 +11,24 @@ module Tarefa3 where
 
 import LI12425
 import Tarefa2 
+import Data.Maybe
 
 
 -- | Atualiza o estado do jogo com base no tempo decorrido.
 atualizaJogo :: Tempo -> Jogo -> Jogo
-atualizaJogo tempo jogo =
-    let 
-        -- Atualiza o comportamento das torres e inimigos
-        (torresAtualizadas, inimigosAtualizados) = atualizaTorres (torresJogo jogo) (inimigosJogo jogo)
-        -- Atualiza os portais e inimigos lançados
-        (portaisAtualizados, novosInimigos) = atualizaPortais tempo (portaisJogo jogo) inimigosAtualizados
-        -- Atualiza o estado dos inimigos
-        jogoComInimigosAtualizados = atualizaInimigos tempo jogo { inimigosJogo = novosInimigos }
-    in 
-        jogoComInimigosAtualizados 
-            { torresJogo = torresAtualizadas
-            , portaisJogo = portaisAtualizados
-            }
+atualizaJogo tempo jogo
+    | tempo == 0 = jogo -- Não faz alterações se o tempo for 0
+    | otherwise =
+        let 
+            (torresAtualizadas, inimigosAtualizados) = atualizaTorres (torresJogo jogo) (inimigosJogo jogo)
+            (portaisAtualizados, novosInimigos) = atualizaPortais tempo (portaisJogo jogo) inimigosAtualizados
+            jogoComInimigosAtualizados = atualizaInimigos tempo jogo { inimigosJogo = novosInimigos }
+        in 
+            jogoComInimigosAtualizados 
+                { torresJogo = torresAtualizadas
+                , portaisJogo = portaisAtualizados
+                }
+
             
 atualizaTorres :: [Torre] -> [Inimigo] -> ([Torre], [Inimigo])
 atualizaTorres [] inimigos = ([], inimigos)
@@ -45,10 +46,9 @@ atualizaTorres (torre:restoTorres) inimigos =
         torreAtualizada
             | tempoTorre torre > 0 = torre { tempoTorre = tempoTorre torre - 1 }
             | not (null inimigosAlvo) = torre { tempoTorre = cicloTorre torre }
-            | otherwise = torre
-    in 
-        let (outrasTorres, inimigosFinal) = atualizaTorres restoTorres inimigosAtualizados
-        in (torreAtualizada : outrasTorres, inimigosFinal)
+            | otherwise = torre 
+        (outrasTorres, inimigosFinal) = atualizaTorres restoTorres inimigosAtualizados
+    in (torreAtualizada : outrasTorres, inimigosFinal)
 
 atualizaInimigo :: Torre -> Inimigo -> Inimigo
 atualizaInimigo torre inimigo =
@@ -60,22 +60,32 @@ atualizaInimigo torre inimigo =
 atualizaInimigos :: Tempo -> Jogo -> Jogo
 atualizaInimigos tempo jogo@Jogo { inimigosJogo, baseJogo } =
     let 
-        basePos = posicaoBase baseJogo -- Use o campo correto
+        basePos = posicaoBase baseJogo
+        -- Atualiza movimento e projéteis dos inimigos
         inimigosAtualizados = map (aplicaMovimentoInimigo tempo) inimigosJogo
+        -- Processa os inimigos para determinar os restantes, butim ganho e dano à base
         (inimigosRestantes, butimGanho, danoBase) = processaInimigos inimigosAtualizados basePos
-        novaBase = baseJogo { vidaBase = vidaBase baseJogo - fromIntegral danoBase
-                            , creditosBase = creditosBase baseJogo + butimGanho }
+        -- Atualiza a base com o dano recebido e o butim ganho
+        novaBase = baseJogo 
+            { vidaBase = max 0 (vidaBase baseJogo - fromIntegral danoBase)
+            , creditosBase = creditosBase baseJogo + butimGanho }
     in 
         jogo { inimigosJogo = inimigosRestantes, baseJogo = novaBase }
 
 
 -- | Atualiza a posição de um inimigo aplicando efeitos ativos 
-aplicaMovimentoInimigo :: Tempo -> Inimigo -> Inimigo 
-aplicaMovimentoInimigo tempo inimigo@Inimigo {posicaoInimigo, direcaoInimigo, velocidadeInimigo, projeteisInimigo } = 
-  let velocidade = ajustaVelocidade projeteisInimigo velocidadeInimigo
-      novaPosicao = calculaNovaPosicao posicaoInimigo direcaoInimigo (tempo * velocidade)
-      novaVidaAtualizada = aplicaDanoContinuo projeteisInimigo (vidaInimigo inimigo) tempo 
-  in inimigo { posicaoInimigo = novaPosicao, vidaInimigo = novaVidaAtualizada }
+aplicaMovimentoInimigo :: Tempo -> Inimigo -> Inimigo
+aplicaMovimentoInimigo tempo inimigo
+    | tempo == 0 = inimigo -- Sem movimento
+    | otherwise =
+        let 
+            velocidadeAjustada = ajustaVelocidade (projeteisInimigo inimigo) (velocidadeInimigo inimigo)
+            deslocamento = tempo * velocidadeAjustada
+            novaPosicao = calculaNovaPosicao (posicaoInimigo inimigo) (direcaoInimigo inimigo) deslocamento
+        in inimigo { posicaoInimigo = novaPosicao }
+
+
+
 
 -- | Ajusta a velocidade do inimigo considerando os efeitos ativos
 ajustaVelocidade :: [Projetil] -> Float -> Float 
@@ -89,10 +99,12 @@ ajustaVelocidade (p:ps) velocidade = case tipoProjetil p of
 aplicaDanoContinuo :: [Projetil] -> Float -> Tempo -> Float
 aplicaDanoContinuo [] vida _ = vida
 aplicaDanoContinuo (p:ps) vida tempo =
-    case tipoProjetil p of
-        Fogo   -> aplicaDanoContinuo ps (vida - tempo * 1.0) tempo -- Aplica 1 de dano por segundo
-        Gelo   -> aplicaDanoContinuo ps vida tempo                 -- Gelo não causa dano diretamente
-        Resina -> aplicaDanoContinuo ps vida tempo                 -- Resina não causa dano diretamente
+    let dano = case tipoProjetil p of
+                 Fogo   -> tempo * 1.0
+                 Gelo   -> 0.0
+                 Resina -> 0.0
+    in aplicaDanoContinuo ps (vida - dano) tempo
+
 
 
 -- | Calcula a nova posição do inimigo baseado na direção e na distância 
@@ -106,24 +118,27 @@ calculaNovaPosicao (x, y) direcao deslocamento = case direcao of
 processaInimigos :: [Inimigo] -> Posicao -> ([Inimigo], Int, Int)
 processaInimigos [] _ = ([], 0, 0)
 processaInimigos (i:is) basePos
-    | atingiuBase i basePos = 
+    | atingiuBase i basePos =
+        -- Inimigo atingiu a base, soma o dano e o remove
         let (restantes, butim, dano) = processaInimigos is basePos
-        in (restantes, butim, dano + round (ataqueInimigo i)) -- Soma o dano causado pelo inimigo
-    | foiEliminado i = 
+        in (restantes, butim, dano + round (ataqueInimigo i))
+    | foiEliminado i =
+        -- Inimigo foi eliminado, soma o butim e o remove
         let (restantes, butim, dano) = processaInimigos is basePos
-        in (restantes, butim + butimInimigo i, dano) -- Soma o butim ganho
-    | otherwise = 
-        let 
-            totalDano = sum (map calculaDano (projeteisInimigo i)) -- Calcula o dano total causado pelos projéteis
-            vidaAtualizada = vidaInimigo i - totalDano -- Atualiza a vida do inimigo
-            inimigoAtualizado = i { vidaInimigo = max 0 vidaAtualizada } -- Garante que a vida não seja negativa
+        in (restantes, butim + butimInimigo i, dano)
+    | otherwise =
+        -- Inimigo continua ativo, atualiza sua vida e projéteis
+        let projeteisAtualizados = mapMaybe processaProjetil (projeteisInimigo i)
+            vidaAtualizada = aplicaDanoContinuo projeteisAtualizados (vidaInimigo i) 1
+            inimigoAtualizado = i { projeteisInimigo = projeteisAtualizados, vidaInimigo = max 0 vidaAtualizada }
             (restantes, butim, dano) = processaInimigos is basePos
-        in (inimigoAtualizado : restantes, butim, dano) -- Retorna inimigo atualizado e lista restante
+        in (inimigoAtualizado : restantes, butim, dano)
+
 
 
 atingiuBase :: Inimigo -> Posicao -> Bool
 atingiuBase Inimigo {posicaoInimigo = (ix, iy)} (bx, by) =
-    sqrt ((bx - ix) ** 2 + (by - iy) ** 2) < 1 -- Verifica se está muito próximo
+    sqrt ((bx - ix) ** 2 + (by - iy) ** 2) <= 1 -- Verifica se está muito próximo
 
 
 -- | Verifica se o inimigo foi eliminado 
@@ -188,3 +203,10 @@ calculaDano projetil =
 ajustaTempo :: Torre -> Torre
 ajustaTempo torre =
     torre { tempoTorre = max 0 (tempoTorre torre - 1) }
+
+processaProjetil :: Projetil -> Maybe Projetil
+processaProjetil projetil =
+    case duracaoProjetil projetil of
+        Finita d -> if d - 1 <= 0 then Nothing else Just projetil { duracaoProjetil = Finita (d - 1) }
+        Infinita -> Just projetil
+

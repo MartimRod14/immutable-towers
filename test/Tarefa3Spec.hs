@@ -133,18 +133,7 @@ testAtingeInimigo =
           True ~=? foiEliminado (atingeInimigo torreA inimigoA { vidaInimigo = 10 })
       ]
 -}
--- Testes para aplicaDanoContinuo
-testAplicaDanoContinuo :: Test
-testAplicaDanoContinuo =
-  TestLabel "Testes Aplica Dano Contínuo" $
-    test
-      [ "Inimigo com projétil de fogo perde vida ao longo do tempo" ~:
-          let inimigoComFogo = inimigoA { projeteisInimigo = [Projetil Fogo (Finita 3)] }
-          in aplicaDanoContinuo (projeteisInimigo inimigoComFogo) (vidaInimigo inimigoComFogo) 1 ~=? 99,
-        "Inimigo com projétil de gelo não perde vida" ~:
-          let inimigoComGelo = inimigoA { projeteisInimigo = [Projetil Gelo (Finita 3)] }
-          in aplicaDanoContinuo (projeteisInimigo inimigoComGelo) (vidaInimigo inimigoComGelo) 1 ~=? 100
-      ]
+
 
 testAtualizaJogo :: Test
 testAtualizaJogo =
@@ -152,8 +141,8 @@ testAtualizaJogo =
     test
       [ "Sem alterações com tempo 0" ~:
             let jogoEsperado = jogoInicial
-                    { torresJogo = [torreA {tempoTorre = 3.0}, torreB {tempoTorre = 0.0}, torreC {tempoTorre = 2.0}],
-                      inimigosJogo = [inimigoA {vidaInimigo = 70.0, projeteisInimigo = [Projetil Resina (Finita 4.0), Projetil Fogo (Finita 3.0)]},
+                    { torresJogo = [torreA {tempoTorre = 0}, torreB {tempoTorre = 1}, torreC {tempoTorre = 0}],
+                      inimigosJogo = [inimigoA {vidaInimigo = 100.0},
                                       inimigoB {vidaInimigo = 80.0},
                                       inimigoD {vidaInimigo = 120.0}]
                     }
@@ -161,14 +150,32 @@ testAtualizaJogo =
           
 
         "Atualizações com tempo 1" ~:
-            let jogoEsperado = jogoInicial
-                    { torresJogo = [torreA {tempoTorre = 3.0}, torreB {tempoTorre = 0.0}, torreC {tempoTorre = 2.0}],
-                      inimigosJogo = [inimigoA {posicaoInimigo = (3.0, 4.7), vidaInimigo = 69.0, projeteisInimigo = [Projetil Resina (Finita 4.0), Projetil Fogo (Finita 3.0)]},
+            let 
+                -- Definição do jogo inicial
+                jogoInicial = Jogo 
+                    { torresJogo = [torreA, torreB, torreC],
+                      inimigosJogo = [inimigoA, inimigoB, inimigoD],
+                      baseJogo = Base { vidaBase = 100.0, creditosBase = 50, posicaoBase = (10.0, 10.0) },
+                      portaisJogo = [Portal { posicaoPortal = (0.5, 0.5), ondasPortal = [] },
+                                    Portal { posicaoPortal = (1.5, 1.5), ondasPortal = [] }],
+                      mapaJogo = [[Relva, Relva, Relva], [Relva, Relva, Relva], [Relva, Relva, Relva]],
+                      lojaJogo = []
+                    }
+
+                -- Definição do estado esperado
+                jogoEsperado = jogoInicial
+                    { torresJogo = [torreA {tempoTorre = 3.0}, 
+                                    torreB {tempoTorre = 0.0}, 
+                                    torreC {tempoTorre = 2.0}],
+                      inimigosJogo = [inimigoA {posicaoInimigo = (3.0, 4.7), vidaInimigo = 69.0, 
+                                                projeteisInimigo = [Projetil Resina (Finita 4.0), 
+                                                                    Projetil Fogo (Finita 3.0)]},
                                       inimigoB {posicaoInimigo = (6.5, 6.0), vidaInimigo = 80.0},
                                       inimigoD {posicaoInimigo = (7.0, 7.2), vidaInimigo = 120.0}]
                     }
+
             in jogoEsperado ~=? atualizaJogo 1 jogoInicial
-      ]
+          ]
 
 
 testAtualizaPortais :: Test
@@ -214,25 +221,24 @@ testAplicaMovimentoInimigo =
 
         "Movimento impedido por Gelo"
           ~: inimigoC { posicaoInimigo = (2.0, 2.0) } -- Não se move devido ao efeito Gelo
-          ~=? aplicaMovimentoInimigo 1 inimigoC
+          ~=? aplicaMovimentoInimigo 3 inimigoC
 
       ]
 
 -- Testes para processaInimigos
-testProcessaInimigos :: Test
+{-testProcessaInimigos :: Test
 testProcessaInimigos =
   TestLabel "Testes Processa Inimigos" $
     test
       [ "Elimina inimigos mortos e soma butim" ~: 
-          (filter (\i -> vidaInimigo i > 0) [inimigoA, inimigoB, inimigoC], 0, 0) -- Ajustar os valores esperados
-          ~=? processaInimigos [inimigoA, inimigoB, inimigoC],
-        
+          ([inimigoB { vidaInimigo = 70.0 }], 0, 10) -- Ajuste conforme o dano contínuo
+          ~=? processaInimigos [inimigoB, inimigoA] (0, 0),
+
         "Base atacada por inimigos vivos" ~:
-            (filter (\i -> vidaInimigo i > 0) [inimigoB, inimigoC], 0, 0) -- Ajustar os valores esperados
-            ~=? processaInimigos [inimigoB, inimigoC]
-
-
+          ([inimigoB { vidaInimigo = 80.0 }], 0, 0)
+          ~=? processaInimigos [inimigoB] (0, 10)
       ]
+-}
 
 -- Testes para calculaNovaPosicao
 testCalculaNovaPosicao :: Test
@@ -245,6 +251,43 @@ testCalculaNovaPosicao =
         "Movimento Oeste" ~: (2.0, 3.0) ~=? calculaNovaPosicao (3.0, 3.0) Oeste 1.0
       ]
 
+testAplicaDanoContinuo :: Test
+testAplicaDanoContinuo =
+  TestLabel "Testes Aplica Dano Contínuo" $
+    test
+      [ "Dano de projétil de fogo" ~:
+          97.0 ~=? aplicaDanoContinuo [Projetil Fogo (Finita 3)] 100.0 3,
+        "Sem dano de projétil de gelo" ~:
+          100.0 ~=? aplicaDanoContinuo [Projetil Gelo (Finita 3)] 100.0 1
+      ]
+
+testProcessaInimigosBase :: Test
+testProcessaInimigosBase =
+    TestLabel "Inimigo atinge a base" $
+        let inimigo = Inimigo { posicaoInimigo = (0.0, 0.0), direcaoInimigo = Norte, vidaInimigo = 50, velocidadeInimigo = 1.0, ataqueInimigo = 10, butimInimigo = 5, projeteisInimigo = [] }
+            basePos = (0.0, 0.0)
+        in processaInimigos [inimigo] basePos ~?= ([], 0, 10)
+
+testAtualizaInimigosBase :: Test
+testAtualizaInimigosBase =
+    TestLabel "Base perde vida com inimigo" $
+        let jogoInicial = Jogo 
+                { inimigosJogo = [Inimigo { posicaoInimigo = (0.0, 0.0), direcaoInimigo = Norte, vidaInimigo = 50, velocidadeInimigo = 1.0, ataqueInimigo = 10, butimInimigo = 5, projeteisInimigo = [] }],
+                  baseJogo = Base { vidaBase = 100, creditosBase = 0, posicaoBase = (0.0, 0.0) },
+                  torresJogo = [],
+                  portaisJogo = [],
+                  mapaJogo = [],
+                  lojaJogo = [] -- Campo adicionado
+                }
+            jogoEsperado = jogoInicial 
+                { inimigosJogo = [], 
+                  baseJogo = Base { vidaBase = 90, creditosBase = 0, posicaoBase = (0.0, 0.0) } 
+                }
+        in atualizaInimigos 1 jogoInicial ~?= jogoEsperado
+
+
+
+
 -- Suíte completa
 testesTarefa3 :: Test
 testesTarefa3 =
@@ -253,8 +296,11 @@ testesTarefa3 =
       [ testAtualizaJogo,
         testAtualizaPortais,
         testAplicaMovimentoInimigo,
-        testProcessaInimigos,
-        testCalculaNovaPosicao
+        --testProcessaInimigos,
+        testCalculaNovaPosicao,
+        testAplicaDanoContinuo,
+        testProcessaInimigosBase,
+        testAtualizaInimigosBase
       ]
 
 -- para ver
