@@ -10,20 +10,51 @@ import Tarefa2
 import Data.List (minimumBy)
 import Data.Function (on)
 
+
+
+-- VERSAO CORRETA QB
 -- Atualiza o estado do jogo com base no tempo decorrido
 reageTempo :: Tempo -> ImmutableTowers -> ImmutableTowers
 reageTempo tempo it
     | estadoJogo it == JogoAtivo =
         let 
-            jogoAtualizado = atualizaJogo tempo (jogoAtual it) { torresJogo = torres it } -- Sincroniza torres
-            inimigosMovimentados = map (moveInimigo (mapa it) basePos) (inimigosJogo jogoAtualizado)
-            jogoFinal = jogoAtualizado { inimigosJogo = inimigosMovimentados }
+            -- Atualiza o estado do jogo com base no tempo
+            jogoAtualizado = atualizaJogo tempo (jogoAtual it) { torresJogo = torres it }
+            jogoPerdido = perdeuJogo jogoAtualizado -- Verifica se a base chegou a 0 de vida
+            jogoGanho = ganhouJogo jogoAtualizado   -- Verifica se todos os inimigos foram eliminados
         in 
-            it { jogoAtual = jogoFinal }
+            if jogoPerdido
+                then it { jogoAtual = jogoAtualizado, estadoJogo = Fim False } -- Troca para o menu de fim (perdeu)
+                else if jogoGanho
+                    then it { jogoAtual = jogoAtualizado, estadoJogo = Fim True } -- Troca para o menu de fim (ganhou)
+                    else it { jogoAtual = jogoAtualizado,
+                              creditos = creditosBase (baseJogo jogoAtualizado)
+                            }
     | otherwise = it
-  where 
-    basePos = (fromIntegral bx, fromIntegral by)
-      where (bx, by) = basePosition it
+
+
+{- NAO APAGUES!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+reageTempo :: Tempo -> ImmutableTowers -> ImmutableTowers
+reageTempo tempo it
+    | estadoJogo it == JogoAtivo =
+        let 
+            -- Atualiza o jogo com base no tempo
+            jogoAtualizado = atualizaJogo tempo (jogoAtual it)
+
+            -- Atualiza estado de vitória ou derrota
+            jogoPerdido = perdeuJogo jogoAtualizado
+            jogoGanho = ganhouJogo jogoAtualizado
+        in 
+            if jogoPerdido
+                then it { jogoAtual = jogoAtualizado, estadoJogo = Fim False } -- Derrota
+                else if jogoGanho
+                    then it { jogoAtual = jogoAtualizado, estadoJogo = Fim True } -- Vitória
+                    else it { jogoAtual = jogoAtualizado,
+                              creditos = creditosBase (baseJogo jogoAtualizado)
+                            }
+    | otherwise = it -- Se o jogo não está ativo, não faz nada
+-}
+
 
 
 moveInimigo :: Mapa -> Posicao -> Inimigo -> Inimigo

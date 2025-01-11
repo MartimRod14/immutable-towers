@@ -8,6 +8,15 @@ Módulo para a realização da Tarefa 2 de LI1 em 2024/25.
 -}
 module Tarefa2 where
 import LI12425
+    ( Base(vidaBase),
+      Duracao(..),
+      Inimigo(vidaInimigo, posicaoInimigo),
+      Jogo(baseJogo, inimigosJogo, portaisJogo),
+      Onda(inimigosOnda),
+      Portal(ondasPortal),
+      Projetil(..),
+      TipoProjetil(..),
+      Torre(danoTorre, posicaoTorre, alcanceTorre) )
 
 -- Função auxiliar utilizada para calcular a distância entre dois pontos
 distancia :: (Floating a) => (a, a) -> (a, a) -> a

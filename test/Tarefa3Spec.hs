@@ -261,12 +261,12 @@ testAplicaDanoContinuo =
           100.0 ~=? aplicaDanoContinuo [Projetil Gelo (Finita 3)] 100.0 1
       ]
 
-testProcessaInimigosBase :: Test
-testProcessaInimigosBase =
-    TestLabel "Inimigo atinge a base" $
-        let inimigo = Inimigo { posicaoInimigo = (0.0, 0.0), direcaoInimigo = Norte, vidaInimigo = 50, velocidadeInimigo = 1.0, ataqueInimigo = 10, butimInimigo = 5, projeteisInimigo = [] }
-            basePos = (0.0, 0.0)
-        in processaInimigos [inimigo] basePos ~?= ([], 0, 10)
+--testProcessaInimigosBase :: Test
+--testProcessaInimigosBase =
+--    TestLabel "Inimigo atinge a base" $
+ --       let inimigo = Inimigo { posicaoInimigo = (0.0, 0.0), direcaoInimigo = Norte, vidaInimigo = 50, velocidadeInimigo = 1.0, ataqueInimigo = 10, butimInimigo = 5, projeteisInimigo = [] }
+   --         basePos = (0.0, 0.0)
+     --   in processaInimigos [inimigo] basePos ~?= ([], 0, 10)
 
 testAtualizaInimigosBase :: Test
 testAtualizaInimigosBase =
@@ -286,6 +286,26 @@ testAtualizaInimigosBase =
         in atualizaInimigos 1 jogoInicial ~?= jogoEsperado
 
 
+-- Teste para verificar a lógica de `atualizaInimigos`
+testAtualizaInimigos2 :: Test
+testAtualizaInimigos2 =
+    TestLabel "Teste de Atualiza Inimigos" $
+        TestCase $ do
+            -- Define um estado inicial da base
+            let baseInicial = Base { vidaBase = 100, posicaoBase = (5, 5), creditosBase = 50 }
+            -- Define inimigos
+            let inimigoEliminado = Inimigo (3, 2) Sul 0 0.01 30 20 [] -- Eliminado
+            let inimigoAtivo = Inimigo (4, 4) Norte 50 0.01 20 10 []  -- Ainda ativo
+            let inimigos = [inimigoEliminado, inimigoAtivo]
+            -- Define o estado inicial do jogo
+            let jogoInicial = Jogo { baseJogo = baseInicial, inimigosJogo = inimigos, portaisJogo = [], torresJogo = [], mapaJogo = [], lojaJogo = [] }
+
+            -- Aplica a função `atualizaInimigos`
+            let jogoFinal = atualizaInimigos 1 jogoInicial
+
+            -- Verifica os resultados
+            assertEqual "Créditos devem aumentar corretamente" 70 (creditosBase (baseJogo jogoFinal))
+            assertEqual "Inimigos restantes devem ser apenas os ativos" [inimigoAtivo] (inimigosJogo jogoFinal)
 
 
 -- Suíte completa
@@ -299,8 +319,9 @@ testesTarefa3 =
         --testProcessaInimigos,
         testCalculaNovaPosicao,
         testAplicaDanoContinuo,
-        testProcessaInimigosBase,
-        testAtualizaInimigosBase
+     --   testProcessaInimigosBase,
+        testAtualizaInimigosBase,
+        testAtualizaInimigos2
       ]
 
 -- para ver

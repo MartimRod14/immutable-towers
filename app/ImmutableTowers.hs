@@ -43,36 +43,44 @@ exemploMapa =
 lojaInicial :: Loja
 lojaInicial =
   [ (50, Torre { posicaoTorre = (0, 0),
-                  danoTorre = 5,
+                  danoTorre = 111,
                   alcanceTorre = 2,
-                  rajadaTorre = 3,
-                  cicloTorre = 2,
-                  tempoTorre = 0,
-                  projetilTorre = Projetil { tipoProjetil = Fogo, duracaoProjetil = Finita 2 } }),
+                  rajadaTorre = 1, -- n maximo inimgos ao mm tempo
+                  cicloTorre = 1, -- ciclo de tempo entre rajadas
+                  tempoTorre = 2, -- tempo restante para prox rajada 
+                  projetilTorre = Projetil { tipoProjetil = Fogo, duracaoProjetil = Finita 0.1 } }),
     (100, Torre { posicaoTorre = (0, 0),
-                  danoTorre = 20,
+                  danoTorre = 10,
                   alcanceTorre = 3,
                   rajadaTorre = 2,
-                  cicloTorre = 3,
+                  cicloTorre = 6.0,
                   tempoTorre = 0,
-                  projetilTorre = Projetil { tipoProjetil = Gelo, duracaoProjetil = Finita 3 } })
+                  projetilTorre = Projetil { tipoProjetil = Gelo, duracaoProjetil = Finita 4.0 } })
   ]
+
 
 jogoInicial :: Jogo
 jogoInicial = Jogo
-  { baseJogo = Base { vidaBase = 100, posicaoBase = (4, 5), creditosBase = 100 },
+  { baseJogo = Base { vidaBase = 100, posicaoBase = (4, 5), creditosBase = 200 },
     portaisJogo =
       [ Portal
           { posicaoPortal = (2, 1),
             ondasPortal =
               [ Onda
                   { inimigosOnda =
-                      [ Inimigo (2, 1) Sul 50 0.01 30 10 [], -- Primeiro bárbaro
-                        Inimigo (2, 1) Sul 50 0.01 30 10 [] -- Segundo bárbaro, com entradaOnda ajustada
+                      [ Inimigo 
+                      (2, 1) 
+                      Sul -- direcao
+                      2000 -- vida inimigo
+                      0.01 -- velocidade 
+                      100 -- dano causado
+                      10 -- butim
+                      [], -- Primeiro bárbaro
+                      Inimigo (2, 1) Sul 50 0.01 30 10 [] -- Segundo bárbaro, com entradaOnda ajustada
                       ],
-                    cicloOnda = 2, -- Intervalo de 2 segundos entre bárbaros
-                    tempoOnda = 1, -- Tempo restante até a onda começar
-                    entradaOnda = 1 -- Primeiro bárbaro entra após 1 segundo
+                    cicloOnda = 3, -- Intervalo de 2 segundos entre bárbaros
+                    tempoOnda = 5, -- Tempo restante até a onda começar
+                    entradaOnda = 5 -- Primeiro bárbaro entra após 1 segundo
                   },
                   Onda
                   { inimigosOnda =
@@ -91,8 +99,4 @@ jogoInicial = Jogo
     lojaJogo = lojaInicial
   }
 
-
-
-iniciaOndaInimigos :: [(Float,Float)] -> [Posicao]
-iniciaOndaInimigos portais = map (\(x,y) -> (x,y)) portais
 
