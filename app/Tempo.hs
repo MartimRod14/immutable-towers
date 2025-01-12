@@ -16,21 +16,19 @@ import Data.Function (on)
 -- Atualiza o estado do jogo com base no tempo decorrido
 reageTempo :: Tempo -> ImmutableTowers -> ImmutableTowers
 reageTempo tempo it
-    | estadoJogo it == JogoAtivo =
+    | estadoJogo it /= JogoAtivo = it
+    | otherwise =
         let 
-            -- Atualiza o estado do jogo com base no tempo
             jogoAtualizado = atualizaJogo tempo (jogoAtual it) { torresJogo = torres it }
-            jogoPerdido = perdeuJogo jogoAtualizado -- Verifica se a base chegou a 0 de vida
-            jogoGanho = ganhouJogo jogoAtualizado   -- Verifica se todos os inimigos foram eliminados
+            novosCreditos = creditosBase (baseJogo jogoAtualizado) -- Créditos atualizados da base
+            jogoPerdido = perdeuJogo jogoAtualizado
+            jogoGanho = ganhouJogo jogoAtualizado
         in 
             if jogoPerdido
-                then it { jogoAtual = jogoAtualizado, estadoJogo = Fim False } -- Troca para o menu de fim (perdeu)
+                then it { jogoAtual = jogoAtualizado, estadoJogo = Fim False }
                 else if jogoGanho
-                    then it { jogoAtual = jogoAtualizado, estadoJogo = Fim True } -- Troca para o menu de fim (ganhou)
-                    else it { jogoAtual = jogoAtualizado,
-                              creditos = creditosBase (baseJogo jogoAtualizado)
-                            }
-    | otherwise = it
+                    then it { jogoAtual = jogoAtualizado, estadoJogo = Fim True }
+                    else it { jogoAtual = jogoAtualizado, creditos = novosCreditos }
 
 
 {- NAO APAGUES!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!

@@ -1,11 +1,11 @@
 module Eventos where
 
-import LI12425 (Terreno(..), Torre(..), Projetil(..), TipoProjetil(..),Duracao(..))
+import LI12425 
 import Graphics.Gloss.Interface.Pure.Game
 import ImmutableTowers
 import Desenhar (tamanhoBloco)
 import Tarefa1 (posicaoValida)
-
+import Tempo
 
 
 reageEventos :: Event -> ImmutableTowers -> ImmutableTowers
@@ -20,16 +20,18 @@ reageEventos (EventKey (SpecialKey KeyEsc) Down _ _) it =
 -- Compra de Torre Tipo 1 (custo 50 créditos)
 reageEventos (EventKey (Char '1') Down _ _) it
     | creditos it >= 50 && torreEmPosicionamento it == Nothing =
-        it { creditos = creditos it - 50,
-             torreEmPosicionamento = Just (Torre (0, 0) 10 2 1 2 0 (Projetil Fogo (Finita 3))) }
+        let novaBase = (baseJogo (jogoAtual it)) { creditosBase = creditosBase (baseJogo (jogoAtual it)) - 50 }
+        in it { jogoAtual = (jogoAtual it) { baseJogo = novaBase },
+                torreEmPosicionamento = Just (Torre (0, 0) 10 2 1 2 0 (Projetil Fogo (Finita 3))) }
     | otherwise = it
 
--- Compra de Torre Tipo 2 (custo 100 créditos)
 reageEventos (EventKey (Char '2') Down _ _) it
     | creditos it >= 100 && torreEmPosicionamento it == Nothing =
-        it { creditos = creditos it - 100,
-             torreEmPosicionamento = Just (Torre (0, 0) 20 3 2 3 0 (Projetil Gelo (Finita 5))) }
+        let novaBase = (baseJogo (jogoAtual it)) { creditosBase = creditosBase (baseJogo (jogoAtual it)) - 100 }
+        in it { jogoAtual = (jogoAtual it) { baseJogo = novaBase },
+                torreEmPosicionamento = Just (Torre (0, 0) 20 3 2 3 0 (Projetil Gelo (Finita 5))) }
     | otherwise = it
+
 
 -- Posiciona a Torre (com clique do mouse)
 

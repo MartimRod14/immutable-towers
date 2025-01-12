@@ -26,12 +26,12 @@ main = do
     let it = ImmutableTowers { estadoJogo = Menu
                              , mapa = exemploMapa
                              , imagensCarregadas = imagens
-                             , creditos = 100 -- créditos iniciais
+                             , creditos = creditosBase (baseJogo jogoInicial)
                              , loja = lojaInicial
                              , basePosition = (4,5)
-                             , torres = []
+                             , torres = torresJogo jogoInicial -- Sincronização de torres
                              , torreEmPosicionamento = Nothing 
-                             , portais = [(2,1)]
+                             , portais = map posicaoPortal (portaisJogo jogoInicial)
                              , jogoAtual = jogoInicial
                              }
     play janela fundo fr it (desenha imagens) reageEventos reageTempo
