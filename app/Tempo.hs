@@ -28,7 +28,7 @@ reageTempo tempo it
                 then it { jogoAtual = jogoAtualizado, estadoJogo = Fim False }
                 else if jogoGanho
                     then it { jogoAtual = jogoAtualizado, estadoJogo = Fim True }
-                    else it { jogoAtual = jogoAtualizado, creditos = novosCreditos }
+                    else it { jogoAtual = jogoAtualizado, creditos = novosCreditos, torres = torresJogo jogoAtualizado}
 
 
 {- NAO APAGUES!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!

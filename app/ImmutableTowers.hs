@@ -43,11 +43,11 @@
   lojaInicial :: Loja
   lojaInicial =
     [ (50, Torre { posicaoTorre = (0, 0),
-                    danoTorre = 10,
+                    danoTorre = 5,
                     alcanceTorre = 2,
                     rajadaTorre = 1, -- n maximo inimgos ao mm tempo
-                    cicloTorre = 1, -- ciclo de tempo entre rajadas
-                    tempoTorre = 2, -- tempo restante para prox rajada 
+                    cicloTorre = 0.1, -- ciclo de tempo entre rajadas
+                    tempoTorre = 0.1, -- tempo restante para prox rajada 
                     projetilTorre = Projetil { tipoProjetil = Fogo, duracaoProjetil = Finita 0.1 } }),
       (100, Torre { posicaoTorre = (0, 0),
                     danoTorre = 20,
@@ -71,12 +71,12 @@
                         [ Inimigo 
                         (2, 1) 
                         Sul -- direcao
-                        50 -- vida inimigo
+                        50-- vida inimigo
                         0.01 -- velocidade 
                         100 -- dano causado
                         10 -- butim
-                        [], -- Primeiro bárbaro
-                        Inimigo (2, 1) Sul 50 0.01 30 10 [] -- Segundo bárbaro, com entradaOnda ajustada
+                        [] -- Primeiro bárbaro
+                        
                         ],
                       cicloOnda = 3, -- Intervalo de 2 segundos entre bárbaros
                       tempoOnda = 5, -- Tempo restante até a onda começar
@@ -84,7 +84,7 @@
                     },
                     Onda
                     { inimigosOnda =
-                        [ Inimigo (2, 1) Sul 50 0.01 30 10 [] -- Segundo bárbaro
+                        [ Inimigo (2, 1) Sul 50 0.01 99 10 [] -- Segundo bárbaro
                         ],
                       cicloOnda = 2,
                       tempoOnda = 1,

@@ -8,16 +8,7 @@ Módulo para a realização da Tarefa 2 de LI1 em 2024/25.
 -}
 module Tarefa2 where
 import LI12425
-    ( Base(vidaBase),
-      Duracao(..),
-      Inimigo(vidaInimigo, posicaoInimigo),
-      Jogo(baseJogo, inimigosJogo, portaisJogo),
-      Onda(inimigosOnda),
-      Portal(ondasPortal),
-      Projetil(..),
-      TipoProjetil(..),
-      Torre(danoTorre, posicaoTorre, alcanceTorre) )
-
+    
 -- Função auxiliar utilizada para calcular a distância entre dois pontos
 distancia :: (Floating a) => (a, a) -> (a, a) -> a
 distancia (x1, y1) (x2, y2) = sqrt (((x2 - x1) ** 2) + ((y2 - y1) ** 2))
@@ -51,9 +42,14 @@ inimigosNoAlcance torre inimigos = verificaAlcance inimigos
 -- | Aplica dano a um inimigo baseado na torre
 atingeInimigo :: Torre -> Inimigo -> Inimigo
 atingeInimigo torre inimigo =
-    let danoAplicado = danoTorre torre
+    let tipo = tipoProjetil (projetilTorre torre)
+        danoAplicado = case tipo of
+                         Fogo -> danoTorre torre
+                         _    -> 0 -- Outros tipos de projéteis não causam dano direto
         vidaRestante = max 0 (vidaInimigo inimigo - danoAplicado)
     in inimigo { vidaInimigo = vidaRestante }
+
+
 
 novaVida :: Float -> Float -> Float
 novaVida vidaAtual dano = vidaAtual - dano
