@@ -43,14 +43,14 @@ exemploMapa =
 lojaInicial :: Loja
 lojaInicial =
   [ (50, Torre { posicaoTorre = (0, 0),
-                  danoTorre = 111,
+                  danoTorre = 10,
                   alcanceTorre = 2,
                   rajadaTorre = 1, -- n maximo inimgos ao mm tempo
                   cicloTorre = 1, -- ciclo de tempo entre rajadas
                   tempoTorre = 2, -- tempo restante para prox rajada 
                   projetilTorre = Projetil { tipoProjetil = Fogo, duracaoProjetil = Finita 0.1 } }),
     (100, Torre { posicaoTorre = (0, 0),
-                  danoTorre = 10,
+                  danoTorre = 20,
                   alcanceTorre = 3,
                   rajadaTorre = 2,
                   cicloTorre = 6.0,
@@ -71,7 +71,7 @@ jogoInicial = Jogo
                       [ Inimigo 
                       (2, 1) 
                       Sul -- direcao
-                      2000 -- vida inimigo
+                      50 -- vida inimigo
                       0.01 -- velocidade 
                       100 -- dano causado
                       10 -- butim

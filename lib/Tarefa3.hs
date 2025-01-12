@@ -133,11 +133,12 @@ atualizaInimigos _ jogo@Jogo { inimigosJogo, baseJogo } =
     let 
         basePos = posicaoBase baseJogo
         -- Processa inimigos para determinar os restantes e o dano à base
-        (inimigosRestantes, danoBase) = processaInimigos inimigosJogo basePos
+        (inimigosRestantes, danoBase, creditosGanhos) = processaInimigos inimigosJogo basePos
 
         -- Atualiza apenas a vida da base com o dano recebido
         novaBase = baseJogo 
-            { vidaBase = max 0 (vidaBase baseJogo - fromIntegral danoBase) }
+            { vidaBase = max 0 (vidaBase baseJogo - fromIntegral danoBase)
+            , creditosBase = creditosBase baseJogo + creditosGanhos }
         
         -- Atualiza o estado do jogo com a nova base
         novoJogo = jogo { baseJogo = novaBase }
@@ -149,12 +150,14 @@ atualizaInimigos _ jogo@Jogo { inimigosJogo, baseJogo } =
 atualizaCreditos :: Jogo -> Jogo
 atualizaCreditos jogo@Jogo { inimigosJogo, baseJogo } =
     let 
-        basePos = posicaoBase baseJogo
-        -- Créditos ganhos para inimigos eliminados
-        creditosGanhados = sum [butimInimigo i | i <- inimigosJogo, foiEliminado i basePos]
+        -- Verifica os inimigos eliminados
+        inimigosEliminados = filter (\i -> vidaInimigo i <= 0) inimigosJogo
+
+        -- Soma o butim de todos os inimigos eliminados
+        creditosGanhos = sum (map butimInimigo inimigosEliminados)
 
         -- Atualiza os créditos da base
-        novaBase = baseJogo { creditosBase = creditosBase baseJogo + creditosGanhados }
+        novaBase = baseJogo { creditosBase = creditosBase baseJogo + creditosGanhos }
     in 
         jogo { baseJogo = novaBase }
 
@@ -203,24 +206,24 @@ calculaNovaPosicao (x, y) direcao deslocamento = case direcao of
     Este -> (x + deslocamento, y)
     Oeste -> (x - deslocamento, y)
 
-processaInimigos :: [Inimigo] -> Posicao -> ([Inimigo], Int)
-processaInimigos [] _ = ([], 0)
+processaInimigos :: [Inimigo] -> Posicao -> ([Inimigo], Int,Int)
+processaInimigos [] _ = ([], 0,0)
 processaInimigos (i:is) basePos
     | atingiuBase i basePos =
-        let (restantes, dano) = processaInimigos is basePos
+        let (restantes, dano,butim) = processaInimigos is basePos
         in trace ("Inimigo atingiu a base: " ++ show i) $
-           (restantes, dano + round (ataqueInimigo i))
+           (restantes, dano + round (ataqueInimigo i), butim)
     | foiEliminado i basePos =
-        let (restantes, dano) = processaInimigos is basePos
+        let (restantes, dano, butim) = processaInimigos is basePos
         in trace ("Inimigo eliminado por torre: " ++ show i) $
-           (restantes, dano)
+           (restantes, dano, butim + butimInimigo i)
     | otherwise =
         let projeteisAtualizados = mapMaybe processaProjetil (projeteisInimigo i)
             vidaAtualizada = aplicaDanoContinuo projeteisAtualizados (vidaInimigo i) 1
             inimigoAtualizado = i { projeteisInimigo = projeteisAtualizados, vidaInimigo = max 0 vidaAtualizada }
-            (restantes, dano) = processaInimigos is basePos
+            (restantes, dano, butim) = processaInimigos is basePos
         in trace ("Inimigo ativo: " ++ show inimigoAtualizado) $
-           (inimigoAtualizado : restantes, dano)
+           (inimigoAtualizado : restantes, dano, butim)
 
 atingiuBase :: Inimigo -> Posicao -> Bool
 atingiuBase Inimigo {posicaoInimigo = (ix, iy)} (bx, by) =
