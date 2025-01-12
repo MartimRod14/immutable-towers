@@ -2,6 +2,11 @@ module Eventos where
 
 import LI12425 
 import Graphics.Gloss.Interface.Pure.Game
+    ( Key(MouseButton, SpecialKey, Char),
+      KeyState(Down),
+      MouseButton(LeftButton),
+      SpecialKey(KeyEsc, KeyEnter),
+      Event(EventKey) )
 import ImmutableTowers
 import Desenhar (tamanhoBloco)
 import Tarefa1 (posicaoValida)
@@ -20,17 +25,21 @@ reageEventos (EventKey (SpecialKey KeyEsc) Down _ _) it =
 -- Compra de Torre Tipo 1 (custo 50 créditos)
 reageEventos (EventKey (Char '1') Down _ _) it
     | creditos it >= 50 && torreEmPosicionamento it == Nothing =
-        let novaBase = (baseJogo (jogoAtual it)) { creditosBase = creditosBase (baseJogo (jogoAtual it)) - 50 }
-        in it { jogoAtual = (jogoAtual it) { baseJogo = novaBase },
-                torreEmPosicionamento = Just (Torre (0, 0) 10 2 1 2 0 (Projetil Fogo (Finita 3))) }
-    | otherwise = it
+        case lookup 50 (loja it) of
+            Just torre ->
+                let novaBase = (baseJogo (jogoAtual it)) { creditosBase = creditosBase (baseJogo (jogoAtual it)) - 50 }
+                in it { jogoAtual = (jogoAtual it) { baseJogo = novaBase },
+                        torreEmPosicionamento = Just torre }
+            Nothing -> it -- Caso não encontre a torre
 
 reageEventos (EventKey (Char '2') Down _ _) it
     | creditos it >= 100 && torreEmPosicionamento it == Nothing =
-        let novaBase = (baseJogo (jogoAtual it)) { creditosBase = creditosBase (baseJogo (jogoAtual it)) - 100 }
-        in it { jogoAtual = (jogoAtual it) { baseJogo = novaBase },
-                torreEmPosicionamento = Just (Torre (0, 0) 20 3 2 3 0 (Projetil Gelo (Finita 5))) }
-    | otherwise = it
+        case lookup 100 (loja it) of
+            Just torre ->
+                let novaBase = (baseJogo (jogoAtual it)) { creditosBase = creditosBase (baseJogo (jogoAtual it)) - 100 }
+                in it { jogoAtual = (jogoAtual it) { baseJogo = novaBase },
+                        torreEmPosicionamento = Just torre }
+            Nothing -> it -- Caso não encontre a torre
 
 
 -- Posiciona a Torre (com clique do mouse)

@@ -50,12 +50,12 @@
                     tempoTorre = 0.1, -- tempo restante para prox rajada 
                     projetilTorre = Projetil { tipoProjetil = Fogo, duracaoProjetil = Finita 0.1 } }),
       (100, Torre { posicaoTorre = (0, 0),
-                    danoTorre = 20,
-                    alcanceTorre = 3,
-                    rajadaTorre = 2,
-                    cicloTorre = 6.0,
+                    danoTorre = 0,
+                    alcanceTorre = 2,
+                    rajadaTorre = 1,
+                    cicloTorre = 1,
                     tempoTorre = 0,
-                    projetilTorre = Projetil { tipoProjetil = Gelo, duracaoProjetil = Finita 4.0 } })
+                    projetilTorre = Projetil { tipoProjetil = Resina, duracaoProjetil = Finita 5.0 } })
     ]
 
 

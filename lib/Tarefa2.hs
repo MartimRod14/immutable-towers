@@ -45,9 +45,11 @@ atingeInimigo torre inimigo =
     let tipo = tipoProjetil (projetilTorre torre)
         danoAplicado = case tipo of
                          Fogo -> danoTorre torre
-                         _    -> 0 -- Outros tipos de projéteis não causam dano direto
+                         _    -> 0
         vidaRestante = max 0 (vidaInimigo inimigo - danoAplicado)
-    in inimigo { vidaInimigo = vidaRestante }
+        projeteisAtualizados = atualizaSinergia (projetilTorre torre) (projeteisInimigo inimigo)
+    in inimigo { vidaInimigo = vidaRestante, projeteisInimigo = projeteisAtualizados }
+
 
 
 

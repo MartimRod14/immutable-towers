@@ -20,15 +20,15 @@ import Data.Maybe
 import Debug.Trace
 
 
-atualizaJogo :: Tempo -> Jogo -> Jogo
+atualizaJogo :: Tempo -> Jogo -> Jogo   
 atualizaJogo tempo jogo
     | tempo == 0 = jogo
     | otherwise =
         let 
             (torresAtualizadas, inimigosAtualizados) = atualizaTorres tempo (torresJogo jogo) (inimigosJogo jogo)
             (portaisAtualizados, novosInimigos) = atualizaPortais tempo (portaisJogo jogo) inimigosAtualizados
-            inimigosMovimentados = map (moveInimigo (mapaJogo jogo) (posicaoBase (baseJogo jogo))) novosInimigos
-            jogoComInimigosAtualizados = atualizaInimigos tempo jogo { inimigosJogo = inimigosMovimentados }
+            inimigosComMovimento = map (moveInimigo (mapaJogo jogo) (posicaoBase (baseJogo jogo))) novosInimigos
+            jogoComInimigosAtualizados = atualizaInimigos tempo jogo { inimigosJogo = inimigosComMovimento }
             jogoFinal = atualizaCreditos jogoComInimigosAtualizados
         in 
             jogoFinal 
@@ -39,21 +39,19 @@ atualizaJogo tempo jogo
 
 
 
-
 moveInimigo :: Mapa -> Posicao -> Inimigo -> Inimigo
-moveInimigo mapa base inimigo@(Inimigo (x, y) _ vida vel ataque butim efeitos)
-  -- Força o inimigo a mover-se diretamente para a base se estiver suficientemente próximo
-  | distancia (x, y) base <= vel = inimigo { posicaoInimigo = base }
-  -- Movimento normal para posições válidas
+moveInimigo mapa base inimigo@(Inimigo (x, y) direcao vida vel ataque butim efeitos)
+  | distancia (x, y) base <= velocidadeAjustada = inimigo { posicaoInimigo = base }
   | otherwise =
       let proximos = adjacentes (x, y)
           valido = filter (\(nx, ny) -> posicaoValida mapa (floor ny) (floor nx) && posicaoSobreTerra mapa (nx, ny)) proximos
           melhor = escolherMelhorPosicao valido base
       in case melhor of
-          Just (nx, ny) -> inimigo { posicaoInimigo = moverGradualmente (x, y) (nx, ny) vel }
+          Just (nx, ny) -> inimigo { posicaoInimigo = moverGradualmente (x, y) (nx, ny) velocidadeAjustada }
           Nothing -> inimigo -- Sem movimentos válidos, mantém posição
   where
-    -- Seleciona a posição mais próxima da base
+    velocidadeAjustada = ajustaVelocidade (projeteisInimigo inimigo) vel
+        -- Seleciona a posição mais próxima da base
     escolherMelhorPosicao :: [Posicao] -> Posicao -> Maybe Posicao
     escolherMelhorPosicao [] _ = Nothing
     escolherMelhorPosicao posicoes destino =
@@ -137,16 +135,33 @@ aplicaMovimentoInimigo tempo inimigo
             velocidadeAjustada = ajustaVelocidade (projeteisInimigo inimigo) (velocidadeInimigo inimigo)
             deslocamento = tempo * velocidadeAjustada
             novaPosicao = calculaNovaPosicao (posicaoInimigo inimigo) (direcaoInimigo inimigo) deslocamento
-        in inimigo { posicaoInimigo = novaPosicao }
+        in inimigo { posicaoInimigo = novaPosicao } 
 
 
 -- | Ajusta a velocidade do inimigo considerando os efeitos ativos
+--ajustaVelocidade :: [Projetil] -> Float -> Float 
+--ajustaVelocidade [] velocidade = velocidade 
+-- ajustaVelocidade (p:ps) velocidade = case tipoProjetil p of 
+--    Gelo   -> 0 -- gelo impede movimento 
+  --  Resina -> velocidade * 0.7
+    --_      -> ajustaVelocidade ps velocidade 
+
 ajustaVelocidade :: [Projetil] -> Float -> Float 
-ajustaVelocidade [] velocidade = velocidade 
-ajustaVelocidade (p:ps) velocidade = case tipoProjetil p of 
-    Gelo   -> 0 -- gelo impede movimento 
-    Resina -> max 0 (velocidade - 0.3) -- reduz velocidade
-    _      -> ajustaVelocidade ps velocidade 
+ajustaVelocidade projeteis velocidade =
+    let
+        -- Verifica se há algum projétil Gelo
+        temGelo = any (\p -> tipoProjetil p == Gelo) projeteis
+        
+        -- Aplica o efeito da Resina apenas uma vez
+        aplicouResina = any (\p -> tipoProjetil p == Resina) projeteis
+        
+        -- Ajusta a velocidade
+        velocidadeAjustada = if aplicouResina then velocidade * 0.7 else velocidade
+    in 
+        if temGelo
+            then 0 -- Gelo prevalece e zera a velocidade
+            else max (velocidade * 0.1) velocidadeAjustada -- Limita a velocidade mínima a 10% da original
+
 
 aplicaDanoContinuo :: [Projetil] -> Float -> Tempo -> Float
 aplicaDanoContinuo [] vida _ = vida
