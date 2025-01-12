@@ -25,6 +25,7 @@ loadImagens = do
     imgPortal <- loadBMP "assets/portal.bmp" 
     imgMoeda <- loadBMP "assets/moeda.bmp"
     imgInimigo <- loadBMP "assets/inimigo.bmp"
+    imgFundo <- loadBMP "assets/fundo.bmp"
 
     return [ ("Relva", imgRelva)
            , ("Terra", imgTerra)
@@ -36,23 +37,29 @@ loadImagens = do
            , ("Moeda", imgMoeda)
            , ("Moeda", imgMoeda)
            , ("Inimigo", imgInimigo)
+           , ("Fundo", imgFundo)
 
            ]
 
 
 desenha :: [(String, Picture)] -> ImmutableTowers -> Picture
 desenha imagens it = case estadoJogo it of 
-    Menu -> desenhaMenu
+    Menu -> desenhaMenu imagens
     JogoAtivo -> desenhaJogo imagens it 
     Fim venceu -> desenhaFim venceu
 
 
-desenhaMenu :: Picture
-desenhaMenu = Pictures
-    [ Translate (-200) 100 $ Scale 0.5 0.5 $ Text "Immutable Towers",
-      Translate (-200) (-50) $ Scale 0.3 0.3 $ Text "Pressione ENTER para Iniciar",
-      Translate (-200) (-100) $ Scale 0.3 0.3 $ Text "Pressione ESC para Sair"
-    ]
+desenhaMenu :: [(String, Picture)] -> Picture
+desenhaMenu imagens =
+    let imgFundo = case lookup "Fundo" imagens of
+                     Just img ->  img -- Escala e centraliza a imagem
+                     Nothing  -> Blank
+        retanguloSair = Color (makeColor 0 0 0 0.5) $ Translate 0 (-100) $ rectangleSolid 600 40
+    in Pictures
+        [ imgFundo
+        ]
+
+
 
 desenhaJogo :: [(String, Picture)] -> ImmutableTowers -> Picture
 desenhaJogo imagens it = Pictures
