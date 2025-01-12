@@ -14,21 +14,27 @@ import Data.Function (on)
 
 -- VERSAO CORRETA QB
 -- Atualiza o estado do jogo com base no tempo decorrido
+
 reageTempo :: Tempo -> ImmutableTowers -> ImmutableTowers
 reageTempo tempo it
     | estadoJogo it /= JogoAtivo = it
     | otherwise =
         let 
             jogoAtualizado = atualizaJogo tempo (jogoAtual it) { torresJogo = torres it }
-            novosCreditos = creditosBase (baseJogo jogoAtualizado) -- Créditos atualizados da base
+            novosCreditos = creditosBase (baseJogo jogoAtualizado)
             jogoPerdido = perdeuJogo jogoAtualizado
             jogoGanho = ganhouJogo jogoAtualizado
+            (x, y) = posicaoBase (baseJogo jogoAtualizado) -- Extrai coordenadas
         in 
             if jogoPerdido
                 then it { jogoAtual = jogoAtualizado, estadoJogo = Fim False }
                 else if jogoGanho
                     then it { jogoAtual = jogoAtualizado, estadoJogo = Fim True }
-                    else it { jogoAtual = jogoAtualizado, creditos = novosCreditos, torres = torresJogo jogoAtualizado}
+                    else it { jogoAtual = jogoAtualizado
+                            , creditos = novosCreditos
+                            , torres = torresJogo jogoAtualizado
+                            , basePosition = (round x, round y) -- Conversão correta
+                            }
 
 
 {- NAO APAGUES!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
