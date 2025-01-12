@@ -41,6 +41,16 @@ reageEventos (EventKey (Char '2') Down _ _) it
                         torreEmPosicionamento = Just torre }
             Nothing -> it -- Caso não encontre a torre
 
+reageEventos (EventKey (Char '3') Down _ _) it
+    | creditos it >= 150 && torreEmPosicionamento it == Nothing =
+        case lookup 150 (loja it) of
+            Just torre ->
+                let novaBase = (baseJogo (jogoAtual it)) { creditosBase = creditosBase (baseJogo (jogoAtual it)) - 150 }
+                in it { jogoAtual = (jogoAtual it) { baseJogo = novaBase },
+                        torreEmPosicionamento = Just torre }
+            Nothing -> it
+
+
 
 -- Posiciona a Torre (com clique do mouse)
 

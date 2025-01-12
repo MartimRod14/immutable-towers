@@ -29,25 +29,30 @@
 
   exemploMapa :: Mapa
   exemploMapa =
-    [ [Relva, Relva, Terra, Relva, Relva, Agua],
-      [Relva, Relva, Terra, Relva, Relva, Relva],
-      [Agua, Relva, Terra, Relva, Relva, Relva],
-      [Agua, Relva, Terra, Terra, Relva, Relva],
-      [Agua, Relva, Relva, Terra, Terra, Terra],
-      [Relva, Relva,Relva,Relva,Relva,Relva]
+    [ [Relva, Relva, Terra, Relva, Relva, Relva, Relva, Relva, Relva],
+      [Relva, Relva, Terra, Relva, Relva, Relva, Relva, Relva, Relva],
+      [Relva, Relva, Terra, Terra, Terra, Relva, Relva, Relva, Relva],
+      [Relva, Relva, Relva, Relva, Terra, Relva, Relva, Relva, Relva],
+      [Relva, Relva, Relva, Relva, Terra, Terra, Terra, Relva, Relva],
+      [Relva, Relva, Relva, Relva, Relva, Relva, Terra, Relva, Relva],
+      [Relva, Relva, Relva, Relva, Relva, Relva, Terra, Relva, Relva],
+      [Relva, Relva, Relva, Relva, Relva, Relva, Terra, Relva, Relva],
+      [Relva, Relva, Relva, Relva, Relva, Relva, Terra, Terra, Terra]
     ]
+
 
   --torreExemplo :: Torre
   --torreExemplo = Torre { posicaoTorre = (0, 0), danoTorre = 10, alcanceTorre = 2, rajadaTorre = 1, cicloTorre = 2, tempoTorre = 0, projetilTorre = Projetil { tipoProjetil = Fogo, duracaoProjetil = Finita 2 } }
 
+ 
   lojaInicial :: Loja
   lojaInicial =
     [ (50, Torre { posicaoTorre = (0, 0),
                     danoTorre = 5,
                     alcanceTorre = 2,
-                    rajadaTorre = 1, -- n maximo inimgos ao mm tempo
-                    cicloTorre = 0.1, -- ciclo de tempo entre rajadas
-                    tempoTorre = 0.1, -- tempo restante para prox rajada 
+                    rajadaTorre = 1,
+                    cicloTorre = 2,  
+                    tempoTorre = 2,
                     projetilTorre = Projetil { tipoProjetil = Fogo, duracaoProjetil = Finita 0.1 } }),
       (100, Torre { posicaoTorre = (0, 0),
                     danoTorre = 0,
@@ -55,13 +60,20 @@
                     rajadaTorre = 1,
                     cicloTorre = 1,
                     tempoTorre = 0,
-                    projetilTorre = Projetil { tipoProjetil = Resina, duracaoProjetil = Finita 5.0 } })
+                    projetilTorre = Projetil { tipoProjetil = Gelo, duracaoProjetil = Finita 5.0 } }),
+      (150, Torre { posicaoTorre = (0, 0),
+                    danoTorre = 0,
+                    alcanceTorre = 3,
+                    rajadaTorre = 2,
+                    cicloTorre = 0.8,
+                    tempoTorre = 0,
+                    projetilTorre = Projetil { tipoProjetil = Resina, duracaoProjetil = Finita 10.0 } })
     ]
 
 
   jogoInicial :: Jogo
   jogoInicial = Jogo
-    { baseJogo = Base { vidaBase = 100, posicaoBase = (4, 5), creditosBase = 200 },
+    { baseJogo = Base { vidaBase = 100, posicaoBase = (8, 8), creditosBase = 200 },
       portaisJogo =
         [ Portal
             { posicaoPortal = (2, 1),

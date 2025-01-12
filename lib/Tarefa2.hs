@@ -42,14 +42,10 @@ inimigosNoAlcance torre inimigos = verificaAlcance inimigos
 -- | Aplica dano a um inimigo baseado na torre
 atingeInimigo :: Torre -> Inimigo -> Inimigo
 atingeInimigo torre inimigo =
-    let tipo = tipoProjetil (projetilTorre torre)
-        danoAplicado = case tipo of
-                         Fogo -> danoTorre torre
-                         _    -> 0
+    let danoAplicado = danoTorre torre -- Sempre aplica o dano da torre
         vidaRestante = max 0 (vidaInimigo inimigo - danoAplicado)
         projeteisAtualizados = atualizaSinergia (projetilTorre torre) (projeteisInimigo inimigo)
     in inimigo { vidaInimigo = vidaRestante, projeteisInimigo = projeteisAtualizados }
-
 
 
 

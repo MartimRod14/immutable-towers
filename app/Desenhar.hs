@@ -150,7 +150,7 @@ nomeTerreno Agua = "Agua"
 
 desenhaLoja :: Loja -> Picture
 desenhaLoja loja = Pictures $ 
-  zipWith desenhaItemLoja [0..] loja
+  zipWith desenhaItemLoja [1..] loja -- Começa em 1 para refletir teclas 1, 2, 3
 
 desenhaItemLoja :: Int -> (Creditos, Torre) -> Picture
 desenhaItemLoja idx (preco, torre) = 

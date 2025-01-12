@@ -57,7 +57,6 @@ moveInimigo mapa base inimigo@(Inimigo (x, y) direcao vida vel ataque butim efei
     escolherMelhorPosicao posicoes destino =
       Just $ minimumBy (compare `on` (`distancia` destino)) posicoes
 
--- Movimenta o inimigo gradualmente em direção ao destino
 moverGradualmente :: Posicao -> Posicao -> Float -> Posicao
 moverGradualmente (x1, y1) (x2, y2) vel
     | distancia == 0 = (x2, y2)
@@ -71,6 +70,7 @@ moverGradualmente (x1, y1) (x2, y2) vel
     dy = y2 - y1
     distancia = sqrt (dx^2 + dy^2)
 
+
 atualizaTorres :: Tempo -> [Torre] -> [Inimigo] -> ([Torre], [Inimigo])
 atualizaTorres tempo [] inimigos = ([], inimigos)
 atualizaTorres tempo (torre:restoTorres) inimigos =
@@ -80,11 +80,12 @@ atualizaTorres tempo (torre:restoTorres) inimigos =
             | tempoTorre torre <= tempo && not (null inimigosAlvo) =
                 map (\i -> if i `elem` inimigosAlvo then atingeInimigo torre i else i) inimigos
             | otherwise = inimigos
-
+        
         torreAtualizada
             | tempoTorre torre > tempo = torre { tempoTorre = tempoTorre torre - tempo }
-            | tempoTorre torre <= tempo && not (null inimigosAlvo) = torre { tempoTorre = cicloTorre torre }
-            | otherwise = torre
+            | tempoTorre torre <= 0 && not (null inimigosAlvo) = torre { tempoTorre = cicloTorre torre }
+            | otherwise = torre { tempoTorre = max 0 (tempoTorre torre - tempo) }
+
 
         (outrasTorres, inimigosFinal) = atualizaTorres tempo restoTorres inimigosAtualizados
     in 
@@ -138,13 +139,6 @@ aplicaMovimentoInimigo tempo inimigo
         in inimigo { posicaoInimigo = novaPosicao } 
 
 
--- | Ajusta a velocidade do inimigo considerando os efeitos ativos
---ajustaVelocidade :: [Projetil] -> Float -> Float 
---ajustaVelocidade [] velocidade = velocidade 
--- ajustaVelocidade (p:ps) velocidade = case tipoProjetil p of 
---    Gelo   -> 0 -- gelo impede movimento 
-  --  Resina -> velocidade * 0.7
-    --_      -> ajustaVelocidade ps velocidade 
 
 ajustaVelocidade :: [Projetil] -> Float -> Float 
 ajustaVelocidade projeteis velocidade =
@@ -182,6 +176,7 @@ calculaNovaPosicao (x, y) direcao deslocamento = case direcao of
     Este -> (x + deslocamento, y)
     Oeste -> (x - deslocamento, y)
 
+
 processaInimigos :: Tempo -> [Inimigo] -> Posicao -> ([Inimigo], Int, Int)
 processaInimigos _ [] _ = ([], 0, 0)
 processaInimigos tempo (i:is) basePos
@@ -205,7 +200,7 @@ processaInimigos tempo (i:is) basePos
 
 atingiuBase :: Inimigo -> Posicao -> Bool
 atingiuBase Inimigo {posicaoInimigo = (ix, iy)} (bx, by) =
-    sqrt ((bx - ix) ** 2 + (by - iy) ** 2) <= 1 -- Verifica se está muito próximo
+    sqrt ((bx - ix) ** 2 + (by - iy) ** 2) <= 0.1 -- Verifica se está muito próximo
 
 
 foiEliminado :: Inimigo -> Posicao -> Bool
