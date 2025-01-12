@@ -1,14 +1,7 @@
 module Desenhar where
 
-import LI12425 (Mapa, Terreno(..), Torre(..), Inimigo(..), Jogo(..), inimigosJogo, Creditos, Loja, Base(..), Posicao)
+import LI12425 (Mapa, Terreno(..), Torre(..), Projetil(..), tipoProjetil, TipoProjetil(..),  Inimigo(..), Jogo(..), inimigosJogo, Creditos, Loja, Base(..), Posicao)
 import Graphics.Gloss
-    ( Picture(Text, Scale, Blank, Color, Circle, Pictures, Translate),
-      green,
-      red,
-      yellow,
-      rectangleSolid,
-      makeColor,
-      loadBMP )
 import ImmutableTowers (ImmutableTowers (..), EstadoJogo(..))
 import Tarefa2
 
@@ -21,23 +14,35 @@ loadImagens = do
     imgTerra <- loadBMP "assets/terra.bmp"
     imgAgua <- loadBMP "assets/agua.bmp"
     imgBase <- loadBMP "assets/base.bmp"
-    imgTorre <- loadBMP "assets/torre.bmp"
+    --imgTorre <- loadBMP "assets/torre.bmp"
     imgPortal <- loadBMP "assets/portal.bmp" 
     imgMoeda <- loadBMP "assets/moeda.bmp"
     imgInimigo <- loadBMP "assets/inimigo.bmp"
     imgFundo <- loadBMP "assets/fundo.bmp"
+    imgFloco <- loadBMP "assets/floco.bmp"
+    imgFogo <- loadBMP "assets/fogo.bmp"
+    imgResina <- loadBMP "assets/resina.bmp"
+    imgTorreGelo <- loadBMP "assets/torreGelo.bmp"
+    imgTorreFogo <- loadBMP "assets/torreFogo.bmp"
+    imgTorreResina <- loadBMP "assets/torreResina.bmp"
 
     return [ ("Relva", imgRelva)
            , ("Terra", imgTerra)
            , ("Agua", imgAgua)
            , ("Base", imgBase)
            , ("Inimigo", imgInimigo)
-           , ("Torre", imgTorre)
+           --, ("Torre", imgTorre)
            , ("Portal", imgPortal)  
            , ("Moeda", imgMoeda)
            , ("Moeda", imgMoeda)
            , ("Inimigo", imgInimigo)
            , ("Fundo", imgFundo)
+           , ("Floco", imgFloco)
+           , ("Fogo", imgFogo)
+           , ("Resina", imgResina)
+           , ("TorreGelo", imgTorreGelo)
+           , ("TorreFogo", imgTorreFogo)
+           , ("TorreResina", imgTorreResina)
 
            ]
 
@@ -46,6 +51,9 @@ desenha :: [(String, Picture)] -> ImmutableTowers -> Picture
 desenha imagens it = case estadoJogo it of 
     Menu -> desenhaMenu imagens
     JogoAtivo -> desenhaJogo imagens it 
+    Pausa -> Pictures 
+      [ desenhaJogo imagens it,
+        Translate (-200) 0 $ Scale 0.5 0.5 $ Text "Jogo em Pausa - Pressione 'P' para continuar"]
     Fim venceu -> desenhaFim venceu
 
 
@@ -54,49 +62,72 @@ desenhaMenu imagens =
     let imgFundo = case lookup "Fundo" imagens of
                      Just img ->  img -- Escala e centraliza a imagem
                      Nothing  -> Blank
-        retanguloSair = Color (makeColor 0 0 0 0.5) $ Translate 0 (-100) $ rectangleSolid 600 40
     in Pictures
-        [ imgFundo
-        ]
-
-
+        [ imgFundo]
 
 desenhaJogo :: [(String, Picture)] -> ImmutableTowers -> Picture
 desenhaJogo imagens it = Pictures
   [ desenhaMapa (mapa it) imagens,
     desenhaBase imagens it, -- Base do jogador
-    Translate (-100) 400 (Scale 0.2 0.2 (Text "Bem-vindo ao Jogo!")),
+    Translate (-100) 400 (Scale 0.2 0.2 (Text "Bem-vindo ao Immutable Towers!")),
     Pictures [desenhaTextoComMoeda imagens (creditos it)],
     Translate (-600) (-100) $ desenhaLoja (loja it),
     Pictures (map (desenhaInimigoComVida imagens) (inimigosJogo (jogoAtual it))),
     Pictures (map desenhaBarraVida (inimigosJogo (jogoAtual it))),
-    desenhaProjeteis imagens (torres it) (inimigosJogo (jogoAtual it)),
+    desenhaProjeteis (torres it) (inimigosJogo (jogoAtual it)),
     case torreEmPosicionamento it of
-        Just _ -> Translate (-300) (-400) (Scale 0.3 0.3 (Text "Escolha um bloco para posicionar a torre!"))
+        Just _ -> Translate (-300) (300) (Scale 0.3 0.3 (Text "Escolha um bloco para posicionar a torre!"))
         Nothing -> Blank,
     Pictures (map (desenhaTorre imagens) (torres it)),
     desenhaBarraVidaBase it,
     desenhaPortais imagens (portais it),
-    desenhaInimigos imagens (inimigosJogo (jogoAtual it))
+    desenhaInimigos imagens (inimigosJogo (jogoAtual it)),
+    desenhaTextoVidaBase
   ]
 
 
 
 desenhaInimigoComVida :: [(String, Picture)] -> Inimigo -> Picture
-desenhaInimigoComVida imagens inimigo@(Inimigo (x, y) _ _ _ _ _ _) =
-  let imgInimigo = case lookup "Inimigo" imagens of
-        Just img -> Scale 0.75 0.75 img
-        Nothing  -> Blank
+desenhaInimigoComVida imagens inimigo@(Inimigo (x, y) _ _ _ _ _ projeteis) =
+  let 
+    imgInimigo = case lookup "Inimigo" imagens of
+                   Just img -> Scale 0.75 0.75 img
+                   Nothing  -> Blank
+
+    -- Verifica os tipos de projéteis que estão afetando o inimigo
+    efeitos = 
+      [ ("Floco", Gelo, 0)    -- Efeito de Gelo (posição horizontal deslocada de 0)
+      , ("Fogo", Fogo, 20)    -- Efeito de Fogo (deslocamento para a direita)
+      , ("Resina", Resina, -20) -- Efeito de Resina (deslocamento para a esquerda)
+      ]
+
+    -- Filtra os efeitos ativos e associa suas imagens
+    imagensEfeitos = 
+      [ case lookup nome imagens of
+          Just img -> Translate (x * tamanhoBloco - 150 + fromIntegral offsetX) (150 - y * tamanhoBloco + 40) $ Scale 0.5 0.5 img
+          Nothing -> Blank
+      | (nome, tipo, offsetX) <- efeitos, any (\p -> tipoProjetil p == tipo) projeteis
+      ]
   in Pictures
        [ Translate (x * tamanhoBloco - 150) (150 - y * tamanhoBloco) imgInimigo, -- Desenha o inimigo
-         desenhaBarraVida inimigo                                                -- Adiciona a barra de vida
+         Pictures imagensEfeitos, -- Desenha todos os efeitos ativos lado a lado
+         desenhaBarraVida inimigo -- Adiciona a barra de vida
        ]
 
 
+
+
+
 desenhaFim :: Bool -> Picture 
-desenhaFim venceu 
-    | venceu = Translate (-200) 0 $ Scale 0.5 0.5 $ Text "Voce Venceu! Parabens!"
-    | otherwise = Translate (-200) 0 $ Scale 0.5 0.5 $ Text "Voce perdeu! Tente novamente!"
+desenhaFim venceu = Pictures
+  [ Translate (-200) 100 $ Scale 0.5 0.5 $ Text mensagem,
+    Translate (-200) (-50) $ Scale 0.3 0.3 $ Text "Pressione ENTER para voltar ao Menu",
+    Translate (-200) (-100) $ Scale 0.3 0.3 $ Text "Pressione Esc para sair do Jogo"
+  ]
+  where
+    mensagem
+      | venceu    = "Voce Venceu! Parabens!"
+      | otherwise = "Voce perdeu! Tente novamente!"
 
 tamanhoBloco :: Float 
 tamanhoBloco = 75
@@ -123,7 +154,7 @@ desenhaBase imagens it =
       in Color corBase $ Translate
            (fromIntegral (snd (basePosition it)) * tamanhoBloco - 150)
            (150 - fromIntegral (fst (basePosition it)) * tamanhoBloco)
-           (Scale 1.5 1.5 imgBase)
+           (Scale 1.2 1.2 imgBase)
     Nothing -> Blank
 
 
@@ -134,9 +165,10 @@ desenhaBarraVidaBase it =
         larguraTotal = 200  -- Largura total da barra
         alturaBarra = 20    -- Altura da barra
         cor = makeColor (1 - proporcaoVida) proporcaoVida 0 1  -- Gradiente de verde para vermelho
-        xPos = 600  -- Posição X no canto inferior direito
-        yPos = -300 -- Posição Y no canto inferior direito
+        xPos = 700  -- Posição X no canto inferior direito
+        yPos = -150 -- Posição Y no canto inferior direito
     in Translate xPos yPos $ Color cor $ rectangleSolid (larguraTotal * proporcaoVida) alturaBarra
+
 desenhaTerreno :: [(String, Picture)] -> Terreno -> Picture
 desenhaTerreno imagens terreno =
     case lookup (nomeTerreno terreno) imagens of
@@ -150,21 +182,38 @@ nomeTerreno Agua = "Agua"
 
 desenhaLoja :: Loja -> Picture
 desenhaLoja loja = Pictures $ 
-  zipWith desenhaItemLoja [1..] loja -- Começa em 1 para refletir teclas 1, 2, 3
+  [ Translate (-300) 320 desenhaTextoLoja, Translate (-300) (-300) desenhaInstrucaoLoja
+  ] ++ zipWith desenhaItemLoja [1..] loja -- Começa em 1 para refletir teclas 1, 2, 3
 
 desenhaItemLoja :: Int -> (Creditos, Torre) -> Picture
 desenhaItemLoja idx (preco, torre) = 
-  Translate (-300) (300 - fromIntegral idx * 30) $ -- Ajusta a posição vertical
+  Translate (-300) (300 - fromIntegral idx * 40) $ -- Ajusta a posição vertical
   Scale 0.15 0.15 $ 
-  Text (show (idx + 1) ++ ". Preco: " ++ show preco ++ " | Dano: " ++ show (danoTorre torre) ++ " | Alcance: " ++ show (alcanceTorre torre))
+  Text (show idx  ++ ". Preco: " ++ show preco ++ " | Dano: " ++ show (danoTorre torre) ++ " | Alcance: " ++ show (alcanceTorre torre) ++ " | Tipo: " ++ show (tipoProjetil (projetilTorre torre)))
+
+desenhaTextoLoja :: Picture
+desenhaTextoLoja =
+    Scale 0.5 0.5 (Text "Loja:")
+
+desenhaInstrucaoLoja :: Picture
+desenhaInstrucaoLoja =
+  Scale 0.15 0.15 (Text "Pressione o numero da torre que pretende comprar.")
+
 
 desenhaTorre :: [(String, Picture)] -> Torre -> Picture
 desenhaTorre imagens torre =
-  case lookup "Torre" imagens of 
-    Just imgTorre -> Translate (fst (posicaoTorre torre) * tamanhoBloco - 150)
-                               (150 - snd (posicaoTorre torre) * tamanhoBloco)
-                               imgTorre
-    Nothing -> Blank 
+  let tipo = tipoProjetil (projetilTorre torre)
+      imgTorre = case tipo of
+        Fogo   -> lookup "TorreFogo" imagens
+        Gelo   -> lookup "TorreGelo" imagens
+        Resina -> lookup "TorreResina" imagens
+        _      -> Nothing -- Caso padrão (se necessário)
+  in case imgTorre of
+       Just img -> Translate (fst (posicaoTorre torre) * tamanhoBloco - 150)
+                              (150 - snd (posicaoTorre torre) * tamanhoBloco)
+                              img
+       Nothing -> Blank -- Caso a imagem não seja encontrada
+
     
 desenhaPortais :: [(String, Picture)] -> [(Float, Float)] -> Picture
 desenhaPortais imagens portais =
@@ -213,8 +262,8 @@ desenhaBarraVida inimigo =
     in Translate (x * tamanhoBloco - 150) (150 - y * tamanhoBloco + 20) $ Color cor $ rectangleSolid (larguraTotal * proporcaoVida) alturaBarra
 
 
-desenhaProjeteis :: [(String, Picture)] -> [Torre] -> [Inimigo] -> Picture
-desenhaProjeteis imagens torres inimigos =
+desenhaProjeteis :: [Torre] -> [Inimigo] -> Picture
+desenhaProjeteis torres inimigos =
     Pictures
       [ desenhaProjetil (posicaoInimigo inimigo) (posicaoTorre torre)
       | torre <- torres, tempoTorre torre == 0, -- Apenas torres prontas para disparar
@@ -233,5 +282,6 @@ desenhaProjeteis imagens torres inimigos =
             (xProj, yProj) = (xTorre + dx * velocidade, yTorre + dy * velocidade)
         in Color red $ Translate (xProj * tamanhoBloco - 150) (150 - yProj * tamanhoBloco) (Circle 5) -- Desenha o projétil
 
-
-
+desenhaTextoVidaBase :: Picture
+desenhaTextoVidaBase =
+  Translate (605) (-125) $ Scale 0.20 0.20 $ Text ("Vida da Base: ")

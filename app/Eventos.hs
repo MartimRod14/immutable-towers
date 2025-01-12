@@ -14,13 +14,23 @@ import Tarefa1 (posicaoValida)
 
 
 reageEventos :: Event -> ImmutableTowers -> ImmutableTowers
+
 -- Inicia o jogo
 reageEventos (EventKey (SpecialKey KeyEnter) Down _ _) it =
     it { estadoJogo = JogoAtivo }
 
+
 -- Encerra o jogo
 reageEventos (EventKey (SpecialKey KeyEsc) Down _ _) it =
     it { estadoJogo = Fim False }
+
+reageEventos (EventKey (SpecialKey KeyEnter) Down _ _) it 
+    | estadoJogo it == Fim True || estadoJogo it == Fim False =
+        it { estadoJogo = Menu } -- voltar ao menu
+
+reageEventos (EventKey (SpecialKey KeyEsc) Down _ _) it 
+    | estadoJogo it == Fim True || estadoJogo it == Fim False =
+        error "Jogo Encerrado" -- sai do jogo
 
 -- Compra de Torre Tipo 1 (custo 50 créditos)
 reageEventos (EventKey (Char '1') Down _ _) it
@@ -51,26 +61,38 @@ reageEventos (EventKey (Char '3') Down _ _) it
             Nothing -> it
 
 
-
 -- Posiciona a Torre (com clique do mouse)
+
 
 reageEventos (EventKey (MouseButton LeftButton) Down _ (x, y)) it =
     case torreEmPosicionamento it of
         Just torre ->
             let
-                xCorrigido = x - 25
-                yCorrigido = y
-                coluna = round ((xCorrigido + (tamanhoBloco * fromIntegral (length (head (mapa it))) / 2)) / tamanhoBloco - 0.5)
-                linha = round (((tamanhoBloco * fromIntegral (length (mapa it)) / 2) - yCorrigido) / tamanhoBloco - 0.5)
-                posicaoNova = (fromIntegral coluna, fromIntegral linha)
+                -- Número de linhas e colunas no mapa
+                numLinhas = length (mapa it)
+                numColunas = length (head (mapa it))
+
+                -- Coordenadas do canto superior esquerdo do mapa
+                mapaInicioX = - (fromIntegral numColunas * tamanhoBloco) / 2 + offsetMapaX
+                mapaInicioY = (fromIntegral numLinhas * tamanhoBloco) / 2 + offsetMapaY
+
+                -- Ajusta o clique para obter a posição relativa ao mapa
+                xRelativo = x - mapaInicioX
+                yRelativo = mapaInicioY - y
+
+                -- Determina a linha e a coluna no mapa
+                coluna = floor (xRelativo / tamanhoBloco)
+                linha = floor (yRelativo / tamanhoBloco)
             in 
-                if posicaoValida (mapa it) linha coluna 
-                   && (mapa it !! linha !! coluna == Relva)
-                   && not (any (\t -> posicaoTorre t == posicaoNova) (torres it)) -- Verifica sobreposição
-                then it { torres = torres it ++ [torre { posicaoTorre = posicaoNova }],
-                          torreEmPosicionamento = Nothing }
-                else it -- Não posiciona se inválido
-        Nothing -> it
+                if posicaoValida (mapa it) linha coluna && (mapa it !! linha !! coluna == Relva)
+                  then it { torres = torres it ++ [torre { posicaoTorre = (fromIntegral coluna, fromIntegral linha) }],
+                            torreEmPosicionamento = Nothing }
+                  else it -- Não posiciona se a posição for inválida
+        Nothing -> it -- Nenhuma torre em posicionamento
+    where 
+        offsetMapaX = 150
+        offsetMapaY = -125
+
 
 
 -- Ignora outros eventos
