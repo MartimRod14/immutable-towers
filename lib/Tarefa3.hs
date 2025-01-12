@@ -17,7 +17,7 @@ import LI12425
 import Tarefa1
 import Tarefa2 ( atingeInimigo, inimigosNoAlcance, distancia ) 
 import Data.Maybe
-import Debug.Trace
+
 
 
 atualizaJogo :: Tempo -> Jogo -> Jogo   

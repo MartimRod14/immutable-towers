@@ -235,15 +235,3 @@ desenhaProjeteis imagens torres inimigos =
 
 
 
-
-
-desenhaBarraFixa :: Inimigo -> Picture
-desenhaBarraFixa inimigo =
-    let vida = max 0 (vidaInimigo inimigo)  -- Vida atual do inimigo
-        proporcaoVida = vida / 100          -- Supondo que a vida máxima é 100
-        larguraTotal = 200                  -- Largura da barra
-        alturaBarra = 30                    -- Altura da barra
-        cor = makeColor (1 - proporcaoVida) proporcaoVida 0 1 -- Gradiente de verde para vermelho
-        xPos = -800                         -- Posição X no canto inferior esquerdo
-        yPos = -400                         -- Posição Y no canto inferior esquerdo
-    in Translate xPos yPos $ Color cor $ rectangleSolid (larguraTotal * proporcaoVida) alturaBarra

@@ -10,7 +10,7 @@ import Graphics.Gloss.Interface.Pure.Game
 import ImmutableTowers
 import Desenhar (tamanhoBloco)
 import Tarefa1 (posicaoValida)
-import Tempo
+
 
 
 reageEventos :: Event -> ImmutableTowers -> ImmutableTowers

@@ -1,9 +1,6 @@
 module Main where
 
-import LI12425 (Mapa, Terreno(..), Creditos, Base(..), Portal(..), posicaoPortal, ondasPortal, 
-                Onda(..), inimigosOnda, cicloOnda, tempoOnda, entradaOnda, Inimigo(..), 
-                Direcao(..), Jogo(..))
-
+import LI12425
 import Desenhar
 import Eventos
 import Graphics.Gloss

@@ -29,7 +29,7 @@ validaJogo jogo =
 
 
 -- | Verifica se existe pelo menos um portal
-validaPortaisExistem :: [Portal] -> Bool 
+validaPortaisExistem :: [Portal] -> Bool
 validaPortaisExistem portais = not (null portais)
 
 -- | Verifica se uma posição está dentro dos limites do mapa.
@@ -46,7 +46,7 @@ posicaoSobreTerra mapa (x, y) =
 
 -- | Verifica se todos os portais estão sobre terrenos de terra
 validaPortaisSobreTerra :: Mapa -> [Portal] -> Bool
-validaPortaisSobreTerra mapa = all (\portal -> posicaoSobreTerra mapa (posicaoPortal portal))
+validaPortaisSobreTerra mapa = all (posicaoSobreTerra mapa . posicaoPortal)
 
 -- | Verifica se duas posições são adjacentes
 adjacentes :: Posicao -> [Posicao]
@@ -70,17 +70,15 @@ caminhoLigando mapa inicio fim = bfs [inicio] []
 
 
 -- | Valida se pelo menos um portal está ligado à base
-validaCaminhoPortaisBase :: Mapa -> Posicao -> [Portal] -> Bool 
-validaCaminhoPortaisBase mapa posBase portais = 
-    any (\portal -> caminhoLigando mapa (posicaoPortal portal) posBase) portais
+validaCaminhoPortaisBase :: Mapa -> Posicao -> [Portal] -> Bool
+validaCaminhoPortaisBase mapa posBase = any (\portal -> caminhoLigando mapa (posicaoPortal portal) posBase)
 
 -- | Verifica se os portais não estão sobrepostos à base ou a torres
 validaPortaisSemSobreposicao :: Posicao -> [Torre] -> [Portal] -> Bool
-validaPortaisSemSobreposicao posBase torres portais =
-  all (\portal ->
+validaPortaisSemSobreposicao posBase torres = all (\portal ->
         let posPortal = posicaoPortal portal
         in posPortal /= posBase && not (any (\torre -> posicaoTorre torre == posPortal) torres)
-      ) portais
+      )
 
 -- | Conta quantas ondas ativas existem num portal
 ondasAtivas :: Portal -> Int
@@ -105,24 +103,22 @@ validaPortais mapa posBase torres portais =
 -- 2) Têm vida positiva 
 -- 3) Não possuem projéteis ativos
 
-validaInimigosPorLancar :: Posicao -> [Inimigo] -> Bool 
-validaInimigosPorLancar posPortal inimigos = 
-  all (\inimigo -> 
-        posicaoInimigo inimigo == posPortal  && 
+validaInimigosPorLancar :: Posicao -> [Inimigo] -> Bool
+validaInimigosPorLancar posPortal = all (\inimigo ->
+        posicaoInimigo inimigo == posPortal  &&
         vidaInimigo inimigo > 0  &&
         null (projeteisInimigo inimigo)
-      ) inimigos
+      )
 
 -- | Verifica se todos os inimigos em jogo estão sobre Terra 
 validaInimigosSobreTerra :: Mapa -> [Inimigo] -> Bool
 validaInimigosSobreTerra mapa =
-  all (\inimigo -> posicaoSobreTerra mapa (posicaoInimigo inimigo))
+  all (posicaoSobreTerra mapa . posicaoInimigo)
 
 
 -- | Verifica se os inimigos não estão sobrepostos a torres.
 validaInimigosSemSobreposicao :: [Torre] -> [Inimigo] -> Bool
-validaInimigosSemSobreposicao torres inimigos =
-  all (\inimigo -> all (\torre -> posicaoInimigo inimigo /= posicaoTorre torre) torres) inimigos 
+validaInimigosSemSobreposicao torres = all (\inimigo -> all (\torre -> posicaoInimigo inimigo /= posicaoTorre torre) torres)
 
 -- | Verifica se todos os inimigos têm velocidades não negativas 
 validaVelocidadeInimigos :: [Inimigo] -> Bool
@@ -133,10 +129,10 @@ validaVelocidadeInimigos = all (\inimigo -> velocidadeInimigo inimigo >= 0)
 --   2. Não existem combinações inválidas de projéteis, como:
 --      * 'Fogo' e 'Resina' simultaneamente.
 --      * 'Fogo' e 'Gelo' simultaneamente.
-validaProjeteisInimigo :: [Inimigo] -> Bool 
-validaProjeteisInimigo = 
-  all (\inimigo -> 
-        let tipos = map tipoProjetil (projeteisInimigo inimigo) 
+validaProjeteisInimigo :: [Inimigo] -> Bool
+validaProjeteisInimigo =
+  all (\inimigo ->
+        let tipos = map tipoProjetil (projeteisInimigo inimigo)
         in semDuplicados tipos && combinacaoInvalida tipos )
 
 -- | Verifica se não há projéteis duplicados do mesmo tipo.
@@ -146,8 +142,8 @@ semDuplicados tipos = length tipos == length (nub tipos)
 -- | Verifica se não existem combinações inválidas de projéteis.
 combinacaoInvalida :: [TipoProjetil] -> Bool
 combinacaoInvalida tipos =
-  not ((Fogo `elem` tipos && Resina `elem` tipos) ||
-       (Fogo `elem` tipos && Gelo `elem` tipos))
+  not (Fogo `elem` tipos && Resina `elem` tipos ||
+       Fogo `elem` tipos && Gelo `elem` tipos)
 
 
 -- | Valida todos os critérios relacionados aos inimigos:
@@ -157,8 +153,8 @@ combinacaoInvalida tipos =
 --   4. Confirma que todos têm velocidades não negativas.
 --   5. Valida a normalização da lista de projéteis ativos.
 
-validaInimigos :: Mapa -> Posicao -> [Torre] -> [Inimigo] -> [Inimigo] -> Bool 
-validaInimigos mapa posPortal torres inimigosEmJogo inimigosPorLancar = 
+validaInimigos :: Mapa -> Posicao -> [Torre] -> [Inimigo] -> [Inimigo] -> Bool
+validaInimigos mapa posPortal torres inimigosEmJogo inimigosPorLancar =
   validaInimigosPorLancar posPortal inimigosPorLancar &&
   validaInimigosSobreTerra mapa inimigosEmJogo &&
   validaInimigosSemSobreposicao torres inimigosEmJogo &&
@@ -167,30 +163,30 @@ validaInimigos mapa posPortal torres inimigosEmJogo inimigosPorLancar =
 
 
 -- Verifica se todas as torres estão posicionadas sobre terrenos do tipo Relva
-validaTorresSobreRelva :: Mapa -> [Torre] -> Bool 
-validaTorresSobreRelva mapa = 
-  all (\torre -> 
-        let (x,y) = posicaoTorre torre 
-            linha = floor y 
+validaTorresSobreRelva :: Mapa -> [Torre] -> Bool
+validaTorresSobreRelva mapa =
+  all (\torre ->
+        let (x,y) = posicaoTorre torre
+            linha = floor y
             coluna = floor x
         in posicaoValida mapa linha coluna && mapa !! linha !! coluna == Relva)
 
 -- Verifica se todas as torres têm um alcance positivo.
-validaAlcanceTorres :: [Torre] -> Bool 
+validaAlcanceTorres :: [Torre] -> Bool
 validaAlcanceTorres = all (\torre -> alcanceTorre torre > 0)
 
 -- Verifica se todas as torres têm uma rajada com valor positivo.
-validaRajadaTorres :: [Torre] -> Bool 
+validaRajadaTorres :: [Torre] -> Bool
 validaRajadaTorres = all (\torre -> rajadaTorre torre > 0)
 
 -- Verifica se todas as torres têm um ciclo com valor não negativo.
-validaCicloTorres :: [Torre] -> Bool 
+validaCicloTorres :: [Torre] -> Bool
 validaCicloTorres = all (\torre -> cicloTorre torre >= 0)
 
 -- Verifica se não há torres sobrepostas (posições duplicadas).
-validaSobreposicaoTorres :: [Torre] -> Bool 
-validaSobreposicaoTorres torres = 
-  let posicoes = map posicaoTorre torres 
+validaSobreposicaoTorres :: [Torre] -> Bool
+validaSobreposicaoTorres torres =
+  let posicoes = map posicaoTorre torres
   in length posicoes == length (nub posicoes)
 
 -- Critérios para Torres
@@ -200,13 +196,13 @@ validaSobreposicaoTorres torres =
 -- 4. O ciclo deve ser um valor não negativo.
 -- 5. Torres não podem estar sobrepostas umas às outras.
 
-validaTorres :: Mapa -> [Torre] -> Bool 
+validaTorres :: Mapa -> [Torre] -> Bool
 validaTorres mapa torres =
   validaTorresSobreRelva mapa torres &&
   validaAlcanceTorres torres &&
-  validaRajadaTorres torres && 
+  validaRajadaTorres torres &&
   validaCicloTorres torres &&
-  validaSobreposicaoTorres torres 
+  validaSobreposicaoTorres torres
 
 -- Verifica se a base está colocada sobre Terra
 validaBaseSobreTerra :: Mapa -> Base -> Bool
@@ -218,7 +214,7 @@ validaBaseSobreTerra mapa base =
 
 -- Verifica se a base não tem créditos negativos
 validaBaseCredito :: Base -> Bool
-validaBaseCredito base = creditosBase base >= 0 
+validaBaseCredito base = creditosBase base >= 0
 
 -- Verifica se a base não está sobreposta a nenhuma torre ou portal
 validaSobreposicaoBase :: Base -> [Torre] -> [Portal] -> Bool
