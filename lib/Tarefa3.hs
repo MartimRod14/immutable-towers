@@ -1,3 +1,4 @@
+{-# OPTIONS_GHC -Wno-unused-matches #-}
 {-|
 Module      : Tarefa3
 Description : Mecânica do Jogo
@@ -59,16 +60,16 @@ moveInimigo mapa base inimigo@(Inimigo (x, y) direcao vida vel ataque butim efei
 
 moverGradualmente :: Posicao -> Posicao -> Float -> Posicao
 moverGradualmente (x1, y1) (x2, y2) vel
-    | distancia == 0 = (x2, y2)
+    | dist == 0 = (x2, y2)
     | otherwise =
-        let fator = min 1 (vel / distancia)
+        let fator = min 1 (vel / dist)
             nx = x1 + fator * dx
             ny = y1 + fator * dy
         in (nx, ny)
   where
     dx = x2 - x1
     dy = y2 - y1
-    distancia = sqrt (dx^2 + dy^2)
+    dist = sqrt (dx**2 + dy**2)
 
 
 atualizaTorres :: Tempo -> [Torre] -> [Inimigo] -> ([Torre], [Inimigo])
@@ -164,8 +165,7 @@ aplicaDanoContinuo (p:ps) vida tempo =
                  Fogo   -> tempo * 1 -- Dano contínuo por fogo
                  Resina -> 0 -- Resina não causa dano
                  Gelo   -> 0 -- Gelo apenas reduz velocidade
-                 _      -> 0
-    in aplicaDanoContinuo ps (max 0 (vida - dano)) tempo
+                in aplicaDanoContinuo ps (max 0 (vida - dano)) tempo
 
 
 -- | Calcula a nova posição do inimigo baseado na direção e na distância 
@@ -217,10 +217,10 @@ atualizaPortais tempo (portal:restoPortais) inimigosAtivos =
         ondasAtualizadas = map (atualizaOnda tempo) (ondasPortal portal)
 
         -- Filtra ondas ativas 
-        ondasAtivas = filter (\onda -> entradaOnda onda <= 0) ondasAtualizadas
+        ondasFiltradas = filter (\onda -> entradaOnda onda <= 0) ondasAtualizadas
 
         -- Lança inimigos, respeitando o ciclo e tempo de cada onda 
-        (inimigosLancados, novasOndas) = foldr processaOnda ([], []) ondasAtivas
+        (inimigosLancados, novasOndas) = foldr processaOnda ([], []) ondasFiltradas
 
         -- Cria um novo portal com as ondas atualizadas 
         portalAtualizado = portal 

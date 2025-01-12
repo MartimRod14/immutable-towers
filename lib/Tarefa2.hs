@@ -8,23 +8,23 @@ Módulo para a realização da Tarefa 2 de LI1 em 2024/25.
 -}
 module Tarefa2 where
 import LI12425
-    
+
 -- Função auxiliar utilizada para calcular a distância entre dois pontos
 distancia :: (Floating a) => (a, a) -> (a, a) -> a
-distancia (x1, y1) (x2, y2) = sqrt (((x2 - x1) ** 2) + ((y2 - y1) ** 2))
+distancia (x1, y1) (x2, y2) = sqrt ((x2 - x1) ** 2 + (y2 - y1) ** 2)
 -- | Identifica os inimigos que estão no alcance de uma torre
 
 
 inimigosNoAlcance :: Torre -> [Inimigo] -> [Inimigo]
-inimigosNoAlcance torre inimigos = verificaAlcance inimigos
+inimigosNoAlcance torre = verificaAlcance
   where
     verificaAlcance [] = []  -- Caso base: lista vazia, retorna vazia
     verificaAlcance (inimigo:resto)
       | distancia (posicaoTorre torre) (posicaoInimigo inimigo) <= alcanceTorre torre =
           inimigo : verificaAlcance resto  -- Inimigo no alcance, adiciona à lista
       | otherwise = verificaAlcance resto  -- Fora do alcance, ignora
-  
-  
+
+
   -- exemplos de teste verifica alcance
 
   -- verificaAlcance (Torre (0.0, 0.0) 5.0)   [ Inimigo (3.0, 3.0), Inimigo (3.0, 6.0), Inimigo (5.0, 5.0) ]
@@ -66,9 +66,7 @@ removeTipo tipo (proj:resto) =
 existe :: TipoProjetil -> [Projetil] -> Bool
 existe _ [] = False
 existe tipo (proj:resto) =
-  if tipoProjetil proj == tipo
-    then True
-    else existe tipo resto
+  (tipoProjetil proj == tipo) || existe tipo resto
 -- Dobra a duração do primeiro projétil de um tipo específico encontrado na lista.
 
 
@@ -85,7 +83,7 @@ dobraDuracao tipo (proj:resto) =
 combinaDuracaoProjetil :: TipoProjetil -> [Projetil] -> [Projetil]
 combinaDuracaoProjetil tipo projeteis =
   let (mesmoTipo, outros) = separaTipo tipo projeteis
-      duracaoTotal = foldr somaDuracao (Finita 0) (map duracaoProjetil mesmoTipo)
+      duracaoTotal = foldr (somaDuracao . duracaoProjetil) (Finita 0) mesmoTipo
   in if null mesmoTipo
         then outros -- Não há projéteis do mesmo tipo
         else Projetil tipo duracaoTotal : outros -- Combina em um único projétil
@@ -124,14 +122,14 @@ atualizaSinergia projTorre projAtivos
 
 
 ativaInimigo :: Portal -> [Inimigo] -> (Portal, [Inimigo])
-ativaInimigo portal inimigosAtivos = 
-  let ondas = ondasPortal portal 
-  in if null ondas 
+ativaInimigo portal inimigosAtivos =
+  let ondas = ondasPortal portal
+  in if null ondas
        then (portal, inimigosAtivos) -- se não há ondas, retorna o portal como está
-       else 
-        let primeiraOnda = head ondas 
-            restoOndas = tail ondas 
-            inimigosDaOnda = inimigosOnda primeiraOnda 
+       else
+        let primeiraOnda = head ondas
+            restoOndas = tail ondas
+            inimigosDaOnda = inimigosOnda primeiraOnda
         in if null inimigosDaOnda
               then -- Se a primeira onda está vazia, removemos a onda
                 let novoPortal = portal { ondasPortal = restoOndas }
@@ -152,9 +150,11 @@ terminouJogo jogo = ganhouJogo jogo || perdeuJogo jogo
 -- | Verifica se o jogador ganhou o jogo
 
 ganhouJogo :: Jogo -> Bool
-ganhouJogo jogo = 
-  null (inimigosJogo jogo) && -- sem inimigos ativos 
-  all (null . inimigosOnda) (concatMap ondasPortal (portaisJogo jogo)) && -- sem inimigos por lançar
+ganhouJogo jogo =
+  null (inimigosJogo jogo) && -- sem inimigos ativos  -- sem inimigos ativos  -- sem inimigos ativos  -- sem inimigos ativos 
+   -- sem inimigos ativos 
+  all (all (null . inimigosOnda) . ondasPortal) (portaisJogo jogo) && -- sem inimigos por lançar -- sem inimigos por lançar -- sem inimigos por lançar -- sem inimigos por lançar
+   -- sem inimigos por lançar
   vidaBase (baseJogo jogo) > 0 -- vida de base positiva
 
 -- | Verifica se o jogador perdeu o jogo
