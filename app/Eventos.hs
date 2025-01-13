@@ -21,17 +21,17 @@ reageEventos (EventKey (SpecialKey KeyEnter) Down _ _) it
     | estadoJogo it == Menu = it { estadoJogo = MenuDificuldade }
 
 -- Seleciona dificuldade Fácil
-reageEventos (EventKey (Char 'e') Down _ _) it
+reageEventos (EventKey (Char '1') Down _ _) it
     | estadoJogo it == MenuDificuldade =
         it { estadoJogo = JogoAtivo, jogoAtual = inicializaJogo Facil, dificuldade = Facil }
 
 -- Seleciona dificuldade Média
-reageEventos (EventKey (Char 'i') Down _ _) it
+reageEventos (EventKey (Char '2') Down _ _) it
     | estadoJogo it == MenuDificuldade =
         it { estadoJogo = JogoAtivo, jogoAtual = inicializaJogo Medio, dificuldade = Medio }
 
 -- Seleciona dificuldade Difícil
-reageEventos (EventKey (Char 'h') Down _ _) it
+reageEventos (EventKey (Char '3') Down _ _) it
     | estadoJogo it == MenuDificuldade =
         it { estadoJogo = JogoAtivo, jogoAtual = inicializaJogo Dificil, dificuldade = Dificil }
 

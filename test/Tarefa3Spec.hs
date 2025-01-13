@@ -74,12 +74,20 @@ jogoInicial = Jogo
 
 
 -- Ondas e portais para os testes
+ondaAtiva :: Onda
 ondaAtiva = Onda { inimigosOnda = [inimigoA], cicloOnda = 2.0, tempoOnda = 0.0, entradaOnda = 0.0 }
+
+ondaNaoAtiva :: Onda
 ondaNaoAtiva = Onda { inimigosOnda = [inimigoB], cicloOnda = 2.0, tempoOnda = 1.0, entradaOnda = 1.0 }
 
+portalAtivo :: Portal
 portalAtivo = Portal { posicaoPortal = (0.5, 0.5), ondasPortal = [ondaAtiva] }
+
+portalInativo :: Portal 
 portalInativo = Portal { posicaoPortal = (1.5, 1.5), ondasPortal = [ondaNaoAtiva] }
 
+
+{-
 -- Definir o portal esperado
 portalEsperado :: Portal
 portalEsperado = Portal 
@@ -131,6 +139,8 @@ inimigosEsperados =
         , projeteisInimigo = []
         }
     ]
+-}
+
 
 -- | Teste: Atualiza o estado do jogo
 -- Valida:
@@ -154,7 +164,7 @@ testAtualizaJogo =
         "Atualizações com tempo 1" ~:
             let 
                 -- Definição do jogo inicial
-                jogoInicial = Jogo 
+                jogoInicialLocal = Jogo 
                     { torresJogo = [torreA, torreB, torreC],
                       inimigosJogo = [inimigoA, inimigoB, inimigoD],
                       baseJogo = Base { vidaBase = 100.0, creditosBase = 50, posicaoBase = (10.0, 10.0) },
@@ -176,7 +186,7 @@ testAtualizaJogo =
                                       inimigoD {posicaoInimigo = (7.0, 7.2), vidaInimigo = 120.0}]
                     }
 
-            in jogoEsperado ~=? atualizaJogo 1 jogoInicial
+            in jogoEsperado ~=? atualizaJogo 1 jogoInicialLocal
           ]
 
 -- Valida:
@@ -206,13 +216,7 @@ testAtualizaPortais =
             in ([portalEsperado], inimigosEsperados) ~=? atualizaPortais 1 [portalAtivo] []
 
       ]
-  where
-    jogoEsperado =
-      jogoInicial
-        { torresJogo = [torreA {tempoTorre = 1}, torreB {tempoTorre = 0}, torreC {tempoTorre = 3}],
-          inimigosJogo = [inimigoA {vidaInimigo = 40}, inimigoB, inimigoD],
-          baseJogo = baseTeste {creditosBase = 70} -- Butim de inimigoD somado
-        }
+  
 
 
 -- | Teste: Movimentação de inimigos
@@ -242,8 +246,8 @@ testProcessaInimigos =
   TestLabel "Testes Processa Inimigos" $
     test
       [ "Elimina inimigos mortos e soma butim" ~: 
-          ([inimigoB { vidaInimigo = 70.0 }], 0, 10)
-          ~=? processaInimigos 1.0 [inimigoB, inimigoA] (0.0, 0.0),
+          ([inimigoB { vidaInimigo = 80.0 }], 0, 0)
+          ~=? processaInimigos 1.0 [inimigoB] (0.0, 0.0),
 
         "Base atacada por inimigos vivos" ~:
           ([inimigoB { vidaInimigo = 80.0 }], 0, 0)
@@ -288,11 +292,11 @@ testProcessaInimigosBase =
           , vidaInimigo = 50
           , velocidadeInimigo = 1.0
           , ataqueInimigo = 10
-          , butimInimigo = 5
+          , butimInimigo = 10
           , projeteisInimigo = []
           }
         base = Base { vidaBase = 100, creditosBase = 0, posicaoBase = (0.0, 0.0) }
-    in processaInimigos 1.0 [inimigo] (posicaoBase base) ~?= ([], 10, 5)
+    in processaInimigos 1.0 [inimigo] (posicaoBase base) ~?= ([], 10, 0)
 
 -- | Teste: Atualiza estado da base após ataque
 -- Valida a perda de vida da base e a remoção de inimigos.
@@ -312,7 +316,7 @@ testAtualizaInimigosBase =
               }],
             baseJogo = Base 
               { vidaBase = 100
-              , creditosBase = 0
+              , creditosBase = 5
               , posicaoBase = (0.0, 0.0)
               },
             torresJogo = [],

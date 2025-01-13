@@ -162,7 +162,7 @@ validaInimigos mapa posPortal torres inimigosEmJogo inimigosPorLancar =
   validaProjeteisInimigo (inimigosEmJogo ++ inimigosPorLancar)
 
 
--- Verifica se todas as torres estão posicionadas sobre terrenos do tipo Relva
+-- | Verifica se todas as torres estão posicionadas sobre terrenos do tipo Relva
 validaTorresSobreRelva :: Mapa -> [Torre] -> Bool
 validaTorresSobreRelva mapa =
   all (\torre ->
@@ -171,19 +171,19 @@ validaTorresSobreRelva mapa =
             coluna = floor x
         in posicaoValida mapa linha coluna && mapa !! linha !! coluna == Relva)
 
--- Verifica se todas as torres têm um alcance positivo.
+-- | Verifica se todas as torres têm um alcance positivo.
 validaAlcanceTorres :: [Torre] -> Bool
 validaAlcanceTorres = all (\torre -> alcanceTorre torre > 0)
 
--- Verifica se todas as torres têm uma rajada com valor positivo.
+-- | Verifica se todas as torres têm uma rajada com valor positivo.
 validaRajadaTorres :: [Torre] -> Bool
 validaRajadaTorres = all (\torre -> rajadaTorre torre > 0)
 
--- Verifica se todas as torres têm um ciclo com valor não negativo.
+-- | Verifica se todas as torres têm um ciclo com valor não negativo.
 validaCicloTorres :: [Torre] -> Bool
 validaCicloTorres = all (\torre -> cicloTorre torre >= 0)
 
--- Verifica se não há torres sobrepostas (posições duplicadas).
+-- | Verifica se não há torres sobrepostas (posições duplicadas).
 validaSobreposicaoTorres :: [Torre] -> Bool
 validaSobreposicaoTorres torres =
   let posicoes = map posicaoTorre torres
@@ -204,7 +204,7 @@ validaTorres mapa torres =
   validaCicloTorres torres &&
   validaSobreposicaoTorres torres
 
--- Verifica se a base está colocada sobre Terra
+-- | Verifica se a base está colocada sobre Terra
 validaBaseSobreTerra :: Mapa -> Base -> Bool
 validaBaseSobreTerra mapa base =
   let (x,y) = posicaoBase base
@@ -212,18 +212,18 @@ validaBaseSobreTerra mapa base =
       coluna = floor x
   in posicaoValida mapa linha coluna && mapa !! linha !! coluna == Terra
 
--- Verifica se a base não tem créditos negativos
+-- | Verifica se a base não tem créditos negativos
 validaBaseCredito :: Base -> Bool
 validaBaseCredito base = creditosBase base >= 0
 
--- Verifica se a base não está sobreposta a nenhuma torre ou portal
+-- | Verifica se a base não está sobreposta a nenhuma torre ou portal
 validaSobreposicaoBase :: Base -> [Torre] -> [Portal] -> Bool
 validaSobreposicaoBase base torres portais =
   let posBase = posicaoBase base
   in all (\torre -> posicaoTorre torre /= posBase) torres &&
      all (\portal -> posicaoPortal portal /= posBase) portais
 
--- Valida todos os critérios relacionados à base
+-- | Valida todos os critérios relacionados à base
 -- 1. Está colocada sobre Terra.
 -- 2. Não tem crédito negativo.
 -- 3. Não está sobreposta a nenhuma torre ou portal.

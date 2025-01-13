@@ -55,9 +55,10 @@ desenha imagens it = case estadoJogo it of
 
 desenhaMenuDificuldade :: [(String, Picture)] -> Picture
 desenhaMenuDificuldade _ = Pictures
-    [ Translate (-300) 300 $ Scale 0.3 0.3 $ Text "Easy"
-    , Translate (-300) 150 $ Scale 0.3 0.3 $ Text "Intermediate"
-    , Translate (-300) 0 $ Scale 0.3 0.3 $ Text "Hard"
+    [ Translate (-300) 150 $ Scale 0.3 0.3 $ Text "1. Easy"
+    , Translate (-300) 0 $ Scale 0.3 0.3 $ Text "2. Intermediate"
+    , Translate (-300) (-150) $ Scale 0.3 0.3 $ Text "3. Hard"
+    , Translate (-400) 300 $ Scale 0.5 0.5 $ Text "Escolha o nivel de dificuldade:"
     ]
 
 
@@ -100,9 +101,9 @@ desenhaInimigoComVida imagens inimigo@(Inimigo (x, y) _ _ _ _ _ projeteis) =
 
     -- Verifica os tipos de projéteis que estão afetando o inimigo
     efeitos = 
-      [ ("Floco", Gelo, 0)    -- Efeito de Gelo (posição horizontal deslocada de 0)
-      , ("Fogo", Fogo, 20)    -- Efeito de Fogo (deslocamento para a direita)
-      , ("Resina", Resina, -20) -- Efeito de Resina (deslocamento para a esquerda)
+      [ ("Floco", Gelo, 0 :: Int)    -- Efeito de Gelo (posição horizontal deslocada de 0)
+      , ("Fogo", Fogo, 20 :: Int)    -- Efeito de Fogo (deslocamento para a direita)
+      , ("Resina", Resina, -20 :: Int) -- Efeito de Resina (deslocamento para a esquerda)
       ]
 
     -- Filtra os efeitos ativos e associa suas imagens
@@ -211,7 +212,6 @@ desenhaTorre imagens torre =
         Fogo   -> lookup "TorreFogo" imagens
         Gelo   -> lookup "TorreGelo" imagens
         Resina -> lookup "TorreResina" imagens
-        _      -> Nothing -- Caso padrão (se necessário)
   in case imgTorre of
        Just img -> Translate (fst (posicaoTorre torre) * tamanhoBloco - 150)
                               (150 - snd (posicaoTorre torre) * tamanhoBloco)

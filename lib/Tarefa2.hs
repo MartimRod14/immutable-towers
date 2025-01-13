@@ -118,9 +118,9 @@ atualizaSinergia projTorre projAtivos
       in if existe tipo projAtivos
             then novosProjeteis -- Se já existe, não adiciona duplicado
             else projTorre : novosProjeteis -- Adiciona o novo projétil se não existe
+
+
 -- | Ativa o próximo inimigo a ser lançado por um portal
-
-
 ativaInimigo :: Portal -> [Inimigo] -> (Portal, [Inimigo])
 ativaInimigo portal inimigosAtivos =
   let ondas = ondasPortal portal

@@ -1,6 +1,6 @@
 module Main where
 
-import LI12425
+
 import Desenhar
 import Eventos
 import Graphics.Gloss
