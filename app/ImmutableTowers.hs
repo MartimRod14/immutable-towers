@@ -4,7 +4,7 @@
 import LI12425
 import Graphics.Gloss (Picture)
 
-data EstadoJogo = Menu | JogoAtivo | Pausa | Fim Bool 
+data EstadoJogo = Menu | JogoAtivo | Fim Bool 
     deriving (Eq, Show)
 
 data ImmutableTowers = ImmutableTowers

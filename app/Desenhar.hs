@@ -51,9 +51,6 @@ desenha :: [(String, Picture)] -> ImmutableTowers -> Picture
 desenha imagens it = case estadoJogo it of 
     Menu -> desenhaMenu imagens
     JogoAtivo -> desenhaJogo imagens it 
-    Pausa -> Pictures 
-      [ desenhaJogo imagens it,
-        Translate (-200) 0 $ Scale 0.5 0.5 $ Text "Jogo em Pausa - Pressione 'P' para continuar"]
     Fim venceu -> desenhaFim venceu
 
 

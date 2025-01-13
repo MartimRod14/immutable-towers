@@ -11,8 +11,7 @@ import Tarefa2
 
 reageTempo :: Tempo -> ImmutableTowers -> ImmutableTowers
 reageTempo tempo it
-    | estadoJogo it /= JogoAtivo = it
-    | otherwise =
+    | estadoJogo it == JogoAtivo = 
         let 
             jogoAtualizado = atualizaJogo tempo (jogoAtual it) { torresJogo = torres it }
             novosCreditos = creditosBase (baseJogo jogoAtualizado)
@@ -29,6 +28,7 @@ reageTempo tempo it
                             , torres = torresJogo jogoAtualizado
                             , basePosition = (round x, round y) -- Conversão correta
                             }
+    | otherwise = it -- Caso o jogo não esteja ativo, mantém o estado atual
 
 
 {- NAO APAGUES!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
