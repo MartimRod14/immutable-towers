@@ -61,7 +61,7 @@ inicializaJogo Dificil = jogoInicial
 inicializaBase :: Base
 inicializaBase = Base
   { vidaBase = 100
-  , posicaoBase = (8, 10)
+  , posicaoBase = (8, 8)
   , creditosBase = 200
   }
 
@@ -321,7 +321,7 @@ estadoInicial = ImmutableTowers
   , imagensCarregadas = []
   , creditos = 200
   , loja = inicializaLoja
-  , basePosition = (8, 10)
+  , basePosition = (8, 8)
   , torres = []
   , torreEmPosicionamento = Nothing
   , portais = [(2, 1)]
