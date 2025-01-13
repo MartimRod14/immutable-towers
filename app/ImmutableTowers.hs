@@ -111,14 +111,15 @@ inicializaMapa =
 -- | Mapa para o modo fácil
 inicializaMapaFacil :: Mapa
 inicializaMapaFacil =
-  [ [Agua, Terra, Agua, Relva, Relva, Agua, Relva, Agua, Agua, Agua],
-    [Agua, Terra, Agua, Relva, Relva, Relva, Relva, Relva, Agua, Agua],
-    [Agua, Terra, Agua, Relva, Relva, Relva, Relva, Relva, Agua, Agua],
-    [Relva, Terra, Terra, Terra, Terra, Terra, Terra, Relva, Relva, Relva],
-    [Relva, Relva, Relva, Relva, Relva, Agua, Terra, Relva, Relva, Relva],
+   [ [Relva, Relva, Terra, Relva, Relva, Relva, Relva, Agua, Relva],
+    [Relva, Relva, Terra, Relva, Relva, Relva, Relva, Agua, Relva],
+    [Relva, Relva, Terra, Terra, Terra, Relva, Relva, Agua, Agua],
+    [Relva, Relva, Relva, Relva, Terra, Relva, Relva, Relva, Relva],
+    [Relva, Relva, Relva, Relva, Terra, Terra, Terra, Relva, Relva],
     [Relva, Relva, Relva, Relva, Relva, Relva, Terra, Relva, Relva],
-    [Agua, Agua, Relva, Relva, Relva, Terra, Relva, Relva, Agua],
-    [Agua, Agua, Relva, Relva, Relva, Relva, Terra, Terra, Terra, Terra]
+    [Agua, Agua, Relva, Relva, Relva, Relva, Terra, Relva, Relva],
+    [Relva, Agua, Agua, Relva, Relva, Relva, Terra, Relva, Relva],
+    [Relva, Relva, Agua, Relva, Relva, Relva, Terra, Terra, Terra]
   ]
 
 -- | Mapa para o modo médio
