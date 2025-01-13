@@ -5,11 +5,9 @@ e os projéteis.
 -}
 module Desenhar where
 
-import LI12425 (Mapa, Terreno(..), Torre(..), Projetil(..), tipoProjetil, TipoProjetil(..),  Inimigo(..), Jogo(..), inimigosJogo, Creditos, Loja, Base(..), Posicao)
+import LI12425 (Mapa, Terreno(..), Torre(..), Projetil(..), tipoProjetil, TipoProjetil(..),  Inimigo(..), Jogo(..), inimigosJogo, Creditos, Loja, Base(..))
 import Graphics.Gloss
 import ImmutableTowers (ImmutableTowers (..), EstadoJogo(..))
-import Tarefa2
-
 data NomeImagem = RelvaImagem | TerraImagem | AguaImagem deriving (Eq, Ord, Show)
 
 -- Função para carregar as imagens
@@ -19,7 +17,6 @@ loadImagens = do
     imgTerra <- loadBMP "assets/terra.bmp"
     imgAgua <- loadBMP "assets/agua.bmp"
     imgBase <- loadBMP "assets/base.bmp"
-    --imgTorre <- loadBMP "assets/torre.bmp"
     imgPortal <- loadBMP "assets/portal.bmp" 
     imgMoeda <- loadBMP "assets/moeda.bmp"
     imgInimigo <- loadBMP "assets/inimigo.bmp"
@@ -36,7 +33,6 @@ loadImagens = do
            , ("Agua", imgAgua)
            , ("Base", imgBase)
            , ("Inimigo", imgInimigo)
-           --, ("Torre", imgTorre)
            , ("Portal", imgPortal)  
            , ("Moeda", imgMoeda)
            , ("Moeda", imgMoeda)
@@ -69,8 +65,7 @@ desenhaJogo imagens it = Pictures
     Translate (-600) (-100) $ desenhaLoja (loja it),
     Pictures (map (desenhaInimigoComVida imagens) (inimigosJogo (jogoAtual it))),
     Pictures (map desenhaBarraVida (inimigosJogo (jogoAtual it))),
-    desenhaProjeteis (torres it) (inimigosJogo (jogoAtual it)),
-    case torreEmPosicionamento it of
+        case torreEmPosicionamento it of
         Just _ -> Translate (-300) (300) (Scale 0.3 0.3 (Text "Escolha um bloco para posicionar a torre!"))
         Nothing -> Blank,
     Pictures (map (desenhaTorre imagens) (torres it)),
@@ -282,27 +277,6 @@ desenhaBarraVida inimigo =
         (x, y) = posicaoInimigo inimigo
     in Translate (x * tamanhoBloco - 150) (150 - y * tamanhoBloco + 20) $ Color cor $ rectangleSolid (larguraTotal * proporcaoVida) alturaBarra
 
-
--- | Desenha projéteis disparados pelas torres.
-desenhaProjeteis :: [Torre] -> [Inimigo] -> Picture
-desenhaProjeteis torres inimigos =
-    Pictures
-      [ desenhaProjetil (posicaoInimigo inimigo) (posicaoTorre torre)
-      | torre <- torres, tempoTorre torre == 0, -- Apenas torres prontas para disparar
-        inimigo <- inimigos, -- Considera todos os inimigos
-        distancia (posicaoTorre torre) (posicaoInimigo inimigo) <= alcanceTorre torre -- Apenas inimigos no alcance
-      ]
-  where
-    -- Função auxiliar para desenhar um único projétil indo rapidamente até o inimigo
-    desenhaProjetil :: Posicao -> Posicao -> Picture
-    desenhaProjetil (xInimigo, yInimigo) (xTorre, yTorre) =
-        let 
-            dx = xInimigo - xTorre
-            dy = yInimigo - yTorre
-            -- Projéteis se movem diretamente para o inimigo
-            velocidade = 1.5 -- Ajuste o fator de velocidade conforme necessário
-            (xProj, yProj) = (xTorre + dx * velocidade, yTorre + dy * velocidade)
-        in Color red $ Translate (xProj * tamanhoBloco - 150) (150 - yProj * tamanhoBloco) (Circle 5) -- Desenha o projétil
 
 -- | Texto indicando a vida da base.
 desenhaTextoVidaBase :: Picture

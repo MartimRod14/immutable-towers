@@ -61,7 +61,7 @@ inicializaJogo Dificil = jogoInicial
 inicializaBase :: Base
 inicializaBase = Base
   { vidaBase = 100
-  , posicaoBase = (8, 8)
+  , posicaoBase = (8, 10)
   , creditosBase = 200
   }
 
@@ -111,15 +111,14 @@ inicializaMapa =
 -- | Mapa para o modo fácil
 inicializaMapaFacil :: Mapa
 inicializaMapaFacil =
-  [ [Relva, Relva, Terra, Relva, Relva, Relva, Relva, Agua, Relva],
-    [Relva, Relva, Terra, Relva, Relva, Relva, Relva, Agua, Relva],
-    [Relva, Relva, Terra, Terra, Terra, Relva, Relva, Agua, Agua],
-    [Relva, Relva, Relva, Relva, Terra, Relva, Relva, Relva, Relva],
-    [Relva, Relva, Relva, Relva, Terra, Terra, Terra, Relva, Relva],
+  [ [Agua, Terra, Agua, Relva, Relva, Agua, Relva, Agua, Agua, Agua],
+    [Agua, Terra, Agua, Relva, Relva, Relva, Relva, Relva, Agua, Agua],
+    [Agua, Terra, Agua, Relva, Relva, Relva, Relva, Relva, Agua, Agua],
+    [Relva, Terra, Terra, Terra, Terra, Terra, Terra, Relva, Relva, Relva],
+    [Relva, Relva, Relva, Relva, Relva, Agua, Terra, Relva, Relva, Relva],
     [Relva, Relva, Relva, Relva, Relva, Relva, Terra, Relva, Relva],
-    [Agua, Agua, Relva, Relva, Relva, Relva, Terra, Relva, Relva],
-    [Relva, Agua, Agua, Relva, Relva, Relva, Terra, Relva, Relva],
-    [Relva, Relva, Agua, Relva, Relva, Relva, Terra, Terra, Terra]
+    [Agua, Agua, Relva, Relva, Relva, Terra, Relva, Relva, Agua],
+    [Agua, Agua, Relva, Relva, Relva, Relva, Terra, Terra, Terra, Terra]
   ]
 
 -- | Mapa para o modo médio
@@ -322,7 +321,7 @@ estadoInicial = ImmutableTowers
   , imagensCarregadas = []
   , creditos = 200
   , loja = inicializaLoja
-  , basePosition = (8, 8)
+  , basePosition = (8, 10)
   , torres = []
   , torreEmPosicionamento = Nothing
   , portais = [(2, 1)]
