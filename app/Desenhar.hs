@@ -46,12 +46,19 @@ loadImagens = do
 
            ]
 
-
 desenha :: [(String, Picture)] -> ImmutableTowers -> Picture
 desenha imagens it = case estadoJogo it of 
     Menu -> desenhaMenu imagens
+    MenuDificuldade -> desenhaMenuDificuldade imagens
     JogoAtivo -> desenhaJogo imagens it 
     Fim venceu -> desenhaFim venceu
+
+desenhaMenuDificuldade :: [(String, Picture)] -> Picture
+desenhaMenuDificuldade _ = Pictures
+    [ Translate (-300) 300 $ Scale 0.3 0.3 $ Text "Easy"
+    , Translate (-300) 150 $ Scale 0.3 0.3 $ Text "Intermediate"
+    , Translate (-300) 0 $ Scale 0.3 0.3 $ Text "Hard"
+    ]
 
 
 desenhaMenu :: [(String, Picture)] -> Picture
