@@ -312,6 +312,7 @@ jogoInicial = Jogo
   , torresJogo = []
   , inimigosJogo = []
   , lojaJogo = inicializaLoja
+  
   }
 -- | Estado inicial do ImmutableTowers
 estadoInicial :: ImmutableTowers

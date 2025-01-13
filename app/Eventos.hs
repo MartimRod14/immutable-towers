@@ -80,8 +80,12 @@ reageEventos (EventKey (Char '3') Down _ _) it
 -- Voltar ao menu inicial no estado de fim ao pressionar 'V'
 reageEventos (EventKey (Char 'v') Down _ _) it
     | estadoJogo it == Fim True || estadoJogo it == Fim False =
-        it { estadoJogo = Menu, jogoAtual = jogoInicial, torres = [], portais = [], creditos = creditosBase (baseJogo jogoInicial) }
-
+        it { estadoJogo = Menu
+           , jogoAtual = jogoInicial
+           , torres = []
+           , portais = map posicaoPortal (portaisJogo jogoInicial) 
+           , creditos = creditosBase (baseJogo jogoInicial)
+           }
 
 -- Posiciona a Torre (com clique do mouse)
 

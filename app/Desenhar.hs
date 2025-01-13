@@ -170,7 +170,7 @@ desenhaBarraVidaBase it =
         larguraTotal = 200  -- Largura total da barra
         alturaBarra = 20    -- Altura da barra
         cor = makeColor (1 - proporcaoVida) proporcaoVida 0 1  -- Gradiente de verde para vermelho
-        xPos = 700  -- Posição X no canto inferior direito
+        xPos = -600  -- Posição X no canto inferior direito
         yPos = -150 -- Posição Y no canto inferior direito
     in Translate xPos yPos $ Color cor $ rectangleSolid (larguraTotal * proporcaoVida) alturaBarra
 
@@ -288,4 +288,4 @@ desenhaProjeteis torres inimigos =
 
 desenhaTextoVidaBase :: Picture
 desenhaTextoVidaBase =
-  Translate (605) (-125) $ Scale 0.20 0.20 $ Text ("Vida da Base: ")
+  Translate (-700) (-125) $ Scale 0.20 0.20 $ Text ("Vida da Base: ")
