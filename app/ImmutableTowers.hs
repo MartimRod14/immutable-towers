@@ -33,7 +33,6 @@ data ImmutableTowers = ImmutableTowers
   , dificuldade :: Dificuldade      -- Dificuldade do jogo
   }
 
--- | Função para inicializar o jogo com base na dificuldade
 
 -- | Função para inicializar o jogo com base na dificuldade
 inicializaJogo :: Dificuldade -> Jogo
@@ -312,7 +311,7 @@ jogoInicial = Jogo
   , torresJogo = []
   , inimigosJogo = []
   , lojaJogo = inicializaLoja
-  
+
   }
 -- | Estado inicial do ImmutableTowers
 estadoInicial :: ImmutableTowers

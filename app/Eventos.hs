@@ -1,4 +1,3 @@
-{-# OPTIONS_GHC -Wno-overlapping-patterns #-}
 module Eventos where
 
 import LI12425 
@@ -35,18 +34,14 @@ reageEventos (EventKey (Char '3') Down _ _) it
     | estadoJogo it == MenuDificuldade =
         it { estadoJogo = JogoAtivo, jogoAtual = inicializaJogo Dificil, dificuldade = Dificil }
 
-
 -- Encerra o jogo
 reageEventos (EventKey (SpecialKey KeyEsc) Down _ _) it =
     it { estadoJogo = Fim False }
 
+-- Voltar ao Menu
 reageEventos (EventKey (SpecialKey KeyEnter) Down _ _) it 
     | estadoJogo it == Fim True || estadoJogo it == Fim False =
         it { estadoJogo = Menu } -- voltar ao menu
-
-reageEventos (EventKey (SpecialKey KeyEsc) Down _ _) it 
-    | estadoJogo it == Fim True || estadoJogo it == Fim False =
-        error "Jogo Encerrado" -- sai do jogo
 
 -- Compra de Torre Tipo 1 (custo 50 créditos)
 reageEventos (EventKey (Char '1') Down _ _) it
@@ -74,7 +69,7 @@ reageEventos (EventKey (Char '3') Down _ _) it
                 let novaBase = (baseJogo (jogoAtual it)) { creditosBase = creditosBase (baseJogo (jogoAtual it)) - 150 }
                 in it { jogoAtual = (jogoAtual it) { baseJogo = novaBase },
                         torreEmPosicionamento = Just torre }
-            Nothing -> it
+            Nothing -> it -- Caso não encontre a torre
 
 
 -- Voltar ao menu inicial no estado de fim ao pressionar 'V'
@@ -88,8 +83,6 @@ reageEventos (EventKey (Char 'v') Down _ _) it
            }
 
 -- Posiciona a Torre (com clique do mouse)
-
-
 reageEventos (EventKey (MouseButton LeftButton) Down _ (x, y)) it =
     case torreEmPosicionamento it of
         Just torre ->
@@ -123,9 +116,6 @@ reageEventos (EventKey (MouseButton LeftButton) Down _ (x, y)) it =
     where 
         offsetMapaX = 150
         offsetMapaY = -125
-
-
-
 
 -- Ignora outros eventos
 reageEventos _ it = it

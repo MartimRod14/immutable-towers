@@ -1,3 +1,8 @@
+{-|
+Módulo responsável por carregar imagens e desenhar os diferentes componentes
+do jogo "Immutable Towers", incluindo o menu, o mapa, os inimigos, as torres,
+e os projéteis.
+-}
 module Desenhar where
 
 import LI12425 (Mapa, Terreno(..), Torre(..), Projetil(..), tipoProjetil, TipoProjetil(..),  Inimigo(..), Jogo(..), inimigosJogo, Creditos, Loja, Base(..), Posicao)
@@ -46,6 +51,7 @@ loadImagens = do
 
            ]
 
+-- | Desenha a tela principal com base no estado atual do jogo.
 desenha :: [(String, Picture)] -> ImmutableTowers -> Picture
 desenha imagens it = case estadoJogo it of 
     Menu -> desenhaMenu imagens
@@ -53,23 +59,7 @@ desenha imagens it = case estadoJogo it of
     JogoAtivo -> desenhaJogo imagens it 
     Fim venceu -> desenhaFim venceu
 
-desenhaMenuDificuldade :: [(String, Picture)] -> Picture
-desenhaMenuDificuldade _ = Pictures
-    [ Translate (-300) 150 $ Scale 0.3 0.3 $ Text "1. Facil"
-    , Translate (-300) 0 $ Scale 0.3 0.3 $ Text "2. Medio"
-    , Translate (-300) (-150) $ Scale 0.3 0.3 $ Text "3. Dificil"
-    , Translate (-400) 300 $ Scale 0.5 0.5 $ Text "Escolha o nivel de dificuldade:"
-    ]
-
-
-desenhaMenu :: [(String, Picture)] -> Picture
-desenhaMenu imagens =
-    let imgFundo = case lookup "Fundo" imagens of
-                     Just img ->  img -- Escala e centraliza a imagem
-                     Nothing  -> Blank
-    in Pictures
-        [ imgFundo]
-
+-- | Desenha o estado do jogo
 desenhaJogo :: [(String, Picture)] -> ImmutableTowers -> Picture
 desenhaJogo imagens it = Pictures
   [ desenhaMapa (mapa it) imagens,
@@ -91,7 +81,25 @@ desenhaJogo imagens it = Pictures
   ]
 
 
+-- | Desenha o menu de seleção de dificuldade.
+desenhaMenuDificuldade :: [(String, Picture)] -> Picture
+desenhaMenuDificuldade _ = Pictures
+    [ Translate (-300) 150 $ Scale 0.3 0.3 $ Text "1. Facil"
+    , Translate (-300) 0 $ Scale 0.3 0.3 $ Text "2. Medio"
+    , Translate (-300) (-150) $ Scale 0.3 0.3 $ Text "3. Dificil"
+    , Translate (-400) 300 $ Scale 0.5 0.5 $ Text "Escolha o nivel de dificuldade:"
+    ]
 
+-- | Desenha o menu inicial do jogo.
+desenhaMenu :: [(String, Picture)] -> Picture
+desenhaMenu imagens =
+    let imgFundo = case lookup "Fundo" imagens of
+                     Just img ->  img -- Escala e centraliza a imagem
+                     Nothing  -> Blank
+    in Pictures
+        [ imgFundo]
+
+-- | Desenha Barra de Vida do Inimigo
 desenhaInimigoComVida :: [(String, Picture)] -> Inimigo -> Picture
 desenhaInimigoComVida imagens inimigo@(Inimigo (x, y) _ _ _ _ _ projeteis) =
   let 
@@ -137,10 +145,11 @@ desenhaFim venceu = Pictures
 tamanhoBloco :: Float 
 tamanhoBloco = 75
 
+-- | Desenha o mapa do jogo.
 desenhaMapa :: Mapa -> [(String, Picture)] -> Picture
 desenhaMapa mapa imagens = Pictures $ concatMap (desenhaLinha imagens) (zip [0..] mapa)
 
-
+-- | Desenha uma linha do mapa.
 desenhaLinha :: [(String, Picture)] -> (Int, [Terreno]) -> [Picture]
 desenhaLinha imagens (linha, terrenos) = 
     [ Translate colunaPos linhaPos (desenhaTerreno imagens terreno)
@@ -149,7 +158,7 @@ desenhaLinha imagens (linha, terrenos) =
           linhaPos = 150 - fromIntegral linha * tamanhoBloco
     ]
 
-
+-- | Desenha a base do jogador.
 desenhaBase :: [(String, Picture)] -> ImmutableTowers -> Picture
 desenhaBase imagens it =
   case lookup "Base" imagens of
@@ -162,49 +171,55 @@ desenhaBase imagens it =
            (Scale 1.2 1.2 imgBase)
     Nothing -> Blank
 
-
+-- | Desenha a barra de vida da base.
 desenhaBarraVidaBase :: ImmutableTowers -> Picture
 desenhaBarraVidaBase it =
-    let vida = vidaBase (baseJogo (jogoAtual it))  -- Obtém a vida da base
-        proporcaoVida = vida / 100  -- Supondo que a vida máxima é 100
-        larguraTotal = 200  -- Largura total da barra
-        alturaBarra = 20    -- Altura da barra
-        cor = makeColor (1 - proporcaoVida) proporcaoVida 0 1  -- Gradiente de verde para vermelho
-        xPos = -600  -- Posição X no canto inferior direito
-        yPos = -150 -- Posição Y no canto inferior direito
+    let vida = vidaBase (baseJogo (jogoAtual it))  
+        proporcaoVida = vida / 100  
+        larguraTotal = 200  
+        alturaBarra = 20    
+        cor = makeColor (1 - proporcaoVida) proporcaoVida 0 1 
+        xPos = -600  
+        yPos = -150 
     in Translate xPos yPos $ Color cor $ rectangleSolid (larguraTotal * proporcaoVida) alturaBarra
 
+-- | Desenha um tipo de terreno específico.
 desenhaTerreno :: [(String, Picture)] -> Terreno -> Picture
 desenhaTerreno imagens terreno =
     case lookup (nomeTerreno terreno) imagens of
         Just imagem -> imagem
         Nothing -> Blank 
 
+-- | Retorna o nome associado a um tipo de terreno.
 nomeTerreno :: Terreno -> String
 nomeTerreno Relva = "Relva"
 nomeTerreno Terra = "Terra"
 nomeTerreno Agua = "Agua"
 
+-- | Desenha a loja de torres.
 desenhaLoja :: Loja -> Picture
 desenhaLoja loja = Pictures $ 
   [ Translate (-300) 320 desenhaTextoLoja, Translate (-300) (-300) desenhaInstrucaoLoja
   ] ++ zipWith desenhaItemLoja [1..] loja -- Começa em 1 para refletir teclas 1, 2, 3
 
+-- | Desenha os detalhes de um item da loja.
 desenhaItemLoja :: Int -> (Creditos, Torre) -> Picture
 desenhaItemLoja idx (preco, torre) = 
   Translate (-300) (300 - fromIntegral idx * 40) $ -- Ajusta a posição vertical
   Scale 0.15 0.15 $ 
   Text (show idx  ++ ". Preco: " ++ show preco ++ " | Dano: " ++ show (danoTorre torre) ++ " | Alcance: " ++ show (alcanceTorre torre) ++ " | Tipo: " ++ show (tipoProjetil (projetilTorre torre)))
 
+-- | Desenha o título da loja.
 desenhaTextoLoja :: Picture
 desenhaTextoLoja =
     Scale 0.5 0.5 (Text "Loja:")
 
+-- | Desenha as instruções para usar a loja.
 desenhaInstrucaoLoja :: Picture
 desenhaInstrucaoLoja =
   Scale 0.15 0.15 (Text "Pressione o numero da torre que pretende comprar.")
 
-
+-- | Desenha uma torre no mapa.
 desenhaTorre :: [(String, Picture)] -> Torre -> Picture
 desenhaTorre imagens torre =
   let tipo = tipoProjetil (projetilTorre torre)
@@ -218,7 +233,7 @@ desenhaTorre imagens torre =
                               img
        Nothing -> Blank -- Caso a imagem não seja encontrada
 
-    
+ -- | Desenha os portais no mapa
 desenhaPortais :: [(String, Picture)] -> [(Float, Float)] -> Picture
 desenhaPortais imagens portais =
   Pictures [Translate (x * tamanhoBloco - 150) (150 - (y-1) * tamanhoBloco) imgPortal | (x, y) <- portais]
@@ -227,10 +242,11 @@ desenhaPortais imagens portais =
       Just img -> img
       Nothing  -> Blank
 
+-- | Desenha o texto com a quantidade de créditos disponíveis.
 desenhaTextoComMoeda :: [(String, Picture)] -> Int -> Picture
 desenhaTextoComMoeda imagens creditos = Pictures
   [ Translate (-800) 300 $ Scale 0.2 0.2 $ Text ("Creditos: " ++ show creditos), -- Texto com créditos
-    Translate (comprimentoTexto + 50) 310 imgMoeda  -- Moeda à direita com espaçamento
+    Translate (comprimentoTexto + 50) 310 imgMoeda  
   ]
   where
     imgMoeda = case lookup "Moeda" imagens of
@@ -238,6 +254,7 @@ desenhaTextoComMoeda imagens creditos = Pictures
       Nothing  -> Blank
     comprimentoTexto = -800 + fromIntegral (length ("Créditos: " ++ show creditos) * 10) -- Calcula o comprimento do texto
 
+-- | Desenha os inimigos no mapa.
 desenhaInimigos :: [(String, Picture)] -> [Inimigo] -> Picture
 desenhaInimigos imagens inimigos =
   Pictures [Translate (x * tamanhoBloco - 150) (150 - y * tamanhoBloco) imgInimigo | Inimigo (x, y) _ _ _ _ _ _ <- inimigos]
@@ -247,7 +264,6 @@ desenhaInimigos imagens inimigos =
       Nothing  -> Blank
 
 
-
 -- Busca a imagem correspondente ao tipo de terreno
 buscaImagem :: NomeImagem -> [(NomeImagem, Picture)] -> Picture
 buscaImagem nome imgs = case lookup nome imgs of
@@ -255,6 +271,7 @@ buscaImagem nome imgs = case lookup nome imgs of
   Nothing  -> Blank
 
 
+-- | Desenha a barra de vida de um inimigo.
 desenhaBarraVida :: Inimigo -> Picture
 desenhaBarraVida inimigo =
     let vida = max 0 (vidaInimigo inimigo) -- Obtém a vida atual
@@ -266,6 +283,7 @@ desenhaBarraVida inimigo =
     in Translate (x * tamanhoBloco - 150) (150 - y * tamanhoBloco + 20) $ Color cor $ rectangleSolid (larguraTotal * proporcaoVida) alturaBarra
 
 
+-- | Desenha projéteis disparados pelas torres.
 desenhaProjeteis :: [Torre] -> [Inimigo] -> Picture
 desenhaProjeteis torres inimigos =
     Pictures
@@ -286,6 +304,7 @@ desenhaProjeteis torres inimigos =
             (xProj, yProj) = (xTorre + dx * velocidade, yTorre + dy * velocidade)
         in Color red $ Translate (xProj * tamanhoBloco - 150) (150 - yProj * tamanhoBloco) (Circle 5) -- Desenha o projétil
 
+-- | Texto indicando a vida da base.
 desenhaTextoVidaBase :: Picture
 desenhaTextoVidaBase =
   Translate (-700) (-125) $ Scale 0.20 0.20 $ Text ("Vida da Base: ")
