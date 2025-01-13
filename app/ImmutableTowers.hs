@@ -263,8 +263,8 @@ inicializaPortaisDificil =
                 tempoOnda = 10,
                 entradaOnda = 125
               },
-            Onda -- quarta onda
-              { inimigosOnda = [Inimigo (2,1) Sul 100 0.045 100 15 [] | _ <- [1 :: Int ..21]],
+            Onda -- quinta onda
+              { inimigosOnda = [Inimigo (2,1) Sul 120 0.045 100 12 [] | _ <- [1 :: Int ..25]],
                 cicloOnda = 1,
                 tempoOnda = 10,
                 entradaOnda = 160
