@@ -1,5 +1,22 @@
-module Tarefa3Spec (testesTarefa3) where
+{-|
+Module      : Tarefa3Spec
+Description : Testes para a Mecânica do Jogo
+Copyright   : Pedro Miguel de Abreu Argainha <a104351@alunos.uminho.pt>
+              Martim Amaral Silva Monteiro Rodrigues <a107320@alunos.uminho.pt>
 
+Este módulo contém a suite de testes para a implementação das mecânicas do jogo
+na Tarefa 3 do projeto de Laboratórios de Informática 1 (2024/2025).
+
+Os testes incluem verificação de:
+  - Movimentação de inimigos.
+  - Atualização de torres e portais.
+  - Processamento de inimigos e danos.
+  - Atualização geral do estado do jogo.
+
+Os testes utilizam o framework HUnit.
+-}
+
+module Tarefa3Spec (testesTarefa3) where
 
 import Test.HUnit
 import LI12425
@@ -27,12 +44,6 @@ inimigoC = Inimigo
   , butimInimigo = 15
   , projeteisInimigo = [Projetil Gelo (Finita 3)]
   }
-
--- Exemplos de Portais e Ondas
---ondaA, ondaB :: Onda
---ondaA = Onda [inimigoA, inimigoB] 3 1 0
---ondaB = Onda [inimigoC] 2 2 1
-
 -- Portais de teste
 portalA, portalB :: Portal
 portalA = Portal { posicaoPortal = (0.5, 0.5), ondasPortal = [] }
@@ -121,19 +132,10 @@ inimigosEsperados =
         }
     ]
 
-
--- Testes para a função atingeInimigo
-{-|testAtingeInimigo :: Test
-testAtingeInimigo =
-  TestLabel "Testes Atinge Inimigo" $
-    test
-      [ "Inimigo perde vida ao ser atacado" ~:
-          inimigoA { vidaInimigo = 90 } ~=? atingeInimigo torreA inimigoA,
-        "Inimigo com vida 0 é eliminado" ~:
-          True ~=? foiEliminado (atingeInimigo torreA inimigoA { vidaInimigo = 10 })
-      ]
--}
-
+-- | Teste: Atualiza o estado do jogo
+-- Valida:
+-- 1. Sem alterações para tempo = 0.
+-- 2. Alterações aplicadas após tempo = 1.
 
 testAtualizaJogo :: Test
 testAtualizaJogo =
@@ -177,6 +179,9 @@ testAtualizaJogo =
             in jogoEsperado ~=? atualizaJogo 1 jogoInicial
           ]
 
+-- Valida:
+-- 1. Portais que não lançam inimigos devido ao ciclo não atingido.
+-- 2. Portais que lançam inimigos corretamente.
 
 testAtualizaPortais :: Test
 testAtualizaPortais =
@@ -210,8 +215,10 @@ testAtualizaPortais =
         }
 
 
-
--- Testes para aplicaMovimentoInimigo
+-- | Teste: Movimentação de inimigos
+-- Verifica:
+-- 1. Movimento normal sem efeitos.
+-- 2. Movimento impedido por gelo.
 testAplicaMovimentoInimigo :: Test
 testAplicaMovimentoInimigo =
   TestLabel "Testes Aplica Movimento Inimigo" $
@@ -225,22 +232,27 @@ testAplicaMovimentoInimigo =
 
       ]
 
--- Testes para processaInimigos
-{-testProcessaInimigos :: Test
+
+-- | Teste: Processa inimigos
+-- Verifica:
+-- 1. Eliminação de inimigos mortos e soma de butim.
+-- 2. Ataque à base por inimigos vivos.
+testProcessaInimigos :: Test
 testProcessaInimigos =
   TestLabel "Testes Processa Inimigos" $
     test
       [ "Elimina inimigos mortos e soma butim" ~: 
-          ([inimigoB { vidaInimigo = 70.0 }], 0, 10) -- Ajuste conforme o dano contínuo
-          ~=? processaInimigos [inimigoB, inimigoA] (0, 0),
+          ([inimigoB { vidaInimigo = 70.0 }], 0, 10)
+          ~=? processaInimigos 1.0 [inimigoB, inimigoA] (0.0, 0.0),
 
         "Base atacada por inimigos vivos" ~:
           ([inimigoB { vidaInimigo = 80.0 }], 0, 0)
-          ~=? processaInimigos [inimigoB] (0, 10)
+          ~=? processaInimigos 1.0 [inimigoB] (0.0, 10.0)
       ]
--}
 
--- Testes para calculaNovaPosicao
+
+-- | Teste: Calcula nova posição
+-- Verifica o cálculo de novas posições para diferentes direções.
 testCalculaNovaPosicao :: Test
 testCalculaNovaPosicao =
   TestLabel "Testes Calcula Nova Posição" $
@@ -250,6 +262,9 @@ testCalculaNovaPosicao =
         "Movimento Este" ~: (4.0, 3.0) ~=? calculaNovaPosicao (3.0, 3.0) Este 1.0,
         "Movimento Oeste" ~: (2.0, 3.0) ~=? calculaNovaPosicao (3.0, 3.0) Oeste 1.0
       ]
+
+-- | Teste: Aplica dano contínuo
+-- Valida a aplicação de dano contínuo por diferentes tipos de projéteis.
 
 testAplicaDanoContinuo :: Test
 testAplicaDanoContinuo =
@@ -261,52 +276,59 @@ testAplicaDanoContinuo =
           100.0 ~=? aplicaDanoContinuo [Projetil Gelo (Finita 3)] 100.0 1
       ]
 
---testProcessaInimigosBase :: Test
---testProcessaInimigosBase =
---    TestLabel "Inimigo atinge a base" $
- --       let inimigo = Inimigo { posicaoInimigo = (0.0, 0.0), direcaoInimigo = Norte, vidaInimigo = 50, velocidadeInimigo = 1.0, ataqueInimigo = 10, butimInimigo = 5, projeteisInimigo = [] }
-   --         basePos = (0.0, 0.0)
-     --   in processaInimigos [inimigo] basePos ~?= ([], 0, 10)
+-- | Teste: Processa inimigos que atingem a base
+-- Verifica se inimigos atingem a base corretamente.
+
+testProcessaInimigosBase :: Test
+testProcessaInimigosBase =
+  TestLabel "Inimigo atinge a base" $ 
+    let inimigo = Inimigo 
+          { posicaoInimigo = (0.0, 0.0)
+          , direcaoInimigo = Norte
+          , vidaInimigo = 50
+          , velocidadeInimigo = 1.0
+          , ataqueInimigo = 10
+          , butimInimigo = 5
+          , projeteisInimigo = []
+          }
+        base = Base { vidaBase = 100, creditosBase = 0, posicaoBase = (0.0, 0.0) }
+    in processaInimigos 1.0 [inimigo] (posicaoBase base) ~?= ([], 10, 5)
+
+-- | Teste: Atualiza estado da base após ataque
+-- Valida a perda de vida da base e a remoção de inimigos.
 
 testAtualizaInimigosBase :: Test
 testAtualizaInimigosBase =
-    TestLabel "Base perde vida com inimigo" $
-        let jogoInicial = Jogo 
-                { inimigosJogo = [Inimigo { posicaoInimigo = (0.0, 0.0), direcaoInimigo = Norte, vidaInimigo = 50, velocidadeInimigo = 1.0, ataqueInimigo = 10, butimInimigo = 5, projeteisInimigo = [] }],
-                  baseJogo = Base { vidaBase = 100, creditosBase = 0, posicaoBase = (0.0, 0.0) },
-                  torresJogo = [],
-                  portaisJogo = [],
-                  mapaJogo = [],
-                  lojaJogo = [] -- Campo adicionado
-                }
-            jogoEsperado = jogoInicial 
-                { inimigosJogo = [], 
-                  baseJogo = Base { vidaBase = 90, creditosBase = 0, posicaoBase = (0.0, 0.0) } 
-                }
-        in atualizaInimigos 1 jogoInicial ~?= jogoEsperado
-
-
--- Teste para verificar a lógica de `atualizaInimigos`
-testAtualizaInimigos2 :: Test
-testAtualizaInimigos2 =
-    TestLabel "Teste de Atualiza Inimigos" $
-        TestCase $ do
-            -- Define um estado inicial da base
-            let baseInicial = Base { vidaBase = 100, posicaoBase = (5, 5), creditosBase = 50 }
-            -- Define inimigos
-            let inimigoEliminado = Inimigo (3, 2) Sul 0 0.01 30 20 [] -- Eliminado
-            let inimigoAtivo = Inimigo (4, 4) Norte 50 0.01 20 10 []  -- Ainda ativo
-            let inimigos = [inimigoEliminado, inimigoAtivo]
-            -- Define o estado inicial do jogo
-            let jogoInicial = Jogo { baseJogo = baseInicial, inimigosJogo = inimigos, portaisJogo = [], torresJogo = [], mapaJogo = [], lojaJogo = [] }
-
-            -- Aplica a função `atualizaInimigos`
-            let jogoFinal = atualizaInimigos 1 jogoInicial
-
-            -- Verifica os resultados
-            assertEqual "Créditos devem aumentar corretamente" 70 (creditosBase (baseJogo jogoFinal))
-            assertEqual "Inimigos restantes devem ser apenas os ativos" [inimigoAtivo] (inimigosJogo jogoFinal)
-
+  TestLabel "Base perde vida com inimigo" $
+    let jogoInicial = Jogo 
+          { inimigosJogo = [Inimigo 
+              { posicaoInimigo = (0.0, 0.0)
+              , direcaoInimigo = Norte
+              , vidaInimigo = 50
+              , velocidadeInimigo = 1.0
+              , ataqueInimigo = 10
+              , butimInimigo = 5
+              , projeteisInimigo = []
+              }],
+            baseJogo = Base 
+              { vidaBase = 100
+              , creditosBase = 0
+              , posicaoBase = (0.0, 0.0)
+              },
+            torresJogo = [],
+            portaisJogo = [],
+            mapaJogo = [],
+            lojaJogo = []
+          }
+        jogoEsperado = jogoInicial 
+          { inimigosJogo = []
+          , baseJogo = Base 
+              { vidaBase = 90
+              , creditosBase = 5
+              , posicaoBase = (0.0, 0.0)
+              }
+          }
+    in atualizaInimigos 1.0 jogoInicial ~?= jogoEsperado
 
 -- Suíte completa
 testesTarefa3 :: Test
@@ -316,21 +338,10 @@ testesTarefa3 =
       [ testAtualizaJogo,
         testAtualizaPortais,
         testAplicaMovimentoInimigo,
-        --testProcessaInimigos,
+        testProcessaInimigos,
         testCalculaNovaPosicao,
         testAplicaDanoContinuo,
-     --   testProcessaInimigosBase,
-        testAtualizaInimigosBase,
-        testAtualizaInimigos2
+        testProcessaInimigosBase,
+        testAtualizaInimigosBase
       ]
 
--- para ver
--- testVidaInimigos :: Test
--- testVidaInimigos =
---  TestLabel "Testes de Vida dos Inimigos" $
-  --  test
-    --  [ "Inimigo perde vida ao ser atacado" ~:
-      --    inimigoInicial { vidaInimigo = 90 } ~=? atingeInimigo torreExemplo inimigoInicial,
-       -- "Inimigo com vida 0 é eliminado" ~:
-        --  True ~=? foiEliminado (atingeInimigo torreExemplo inimigoInicial { vidaInimigo = 10 })
-     -- ]
