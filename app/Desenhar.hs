@@ -121,7 +121,7 @@ desenhaInimigoComVida imagens inimigo@(Inimigo (x, y) _ _ _ _ _ projeteis) =
 desenhaFim :: Bool -> Picture 
 desenhaFim venceu = Pictures
   [ Translate (-200) 100 $ Scale 0.5 0.5 $ Text mensagem,
-    Translate (-200) (-50) $ Scale 0.3 0.3 $ Text "Pressione ENTER para voltar ao Menu",
+    Translate (-200) (-50) $ Scale 0.3 0.3 $ Text "Pressione V para voltar ao Menu",
     Translate (-200) (-100) $ Scale 0.3 0.3 $ Text "Pressione Esc para sair do Jogo"
   ]
   where
