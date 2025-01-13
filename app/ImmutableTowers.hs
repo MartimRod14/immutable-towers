@@ -44,13 +44,13 @@ inicializaJogo Facil = jogoInicial
   , lojaJogo = inicializaLojaFacil
   }
 inicializaJogo Medio = jogoInicial
-  { baseJogo = (baseJogo jogoInicial) { vidaBase = 200, creditosBase = 200 }
+  { baseJogo = (baseJogo jogoInicial) { vidaBase = 200, creditosBase = 300 }
   , mapaJogo = inicializaMapaMedio  -- Mapa para o modo médio
   , portaisJogo = inicializaPortaisMedio
   , lojaJogo = inicializaLojaMedio
   }
 inicializaJogo Dificil = jogoInicial
-  { baseJogo = (baseJogo jogoInicial) { vidaBase = 100, creditosBase = 100 }
+  { baseJogo = (baseJogo jogoInicial) { vidaBase = 100, creditosBase = 150 }
   , mapaJogo = inicializaMapaDificil -- Mapa para o modo difícil
   , portaisJogo = inicializaPortaisDificil
   , lojaJogo = inicializaLojaDificil
@@ -68,9 +68,9 @@ inicializaBase = Base
 
 inicializaLoja :: Loja
 inicializaLoja =
-  [ (50, Torre (0, 0) 10 3 1 5 0 (Projetil Fogo (Finita 5))),
-    (100, Torre (0, 0) 1 3 1 10 0 (Projetil Gelo (Finita 5))),
-    (150, Torre (0, 0) 1 3 2 10 0 (Projetil Resina (Finita 10)))
+  [ (50, Torre (0, 0) 2.5 2 1 0.5 0 (Projetil Fogo (Finita 5))),
+    (100, Torre (0, 0) 5 3 2 2 0 (Projetil Gelo (Finita 5))),
+    (150, Torre (0, 0) 7.5 3 4 2 0 (Projetil Resina (Finita 10)))
   ]
 
 inicializaPortais :: [Portal]
@@ -112,45 +112,47 @@ inicializaMapa =
 -- | Mapa para o modo fácil
 inicializaMapaFacil :: Mapa
 inicializaMapaFacil =
-  [ [Relva, Relva, Terra, Terra, Relva, Relva, Relva, Relva],
-    [Relva, Relva, Relva, Terra, Relva, Relva, Relva, Relva],
-    [Relva, Relva, Terra, Terra, Terra, Relva, Relva, Relva],
-    [Relva, Relva, Relva, Relva, Terra, Relva, Relva, Relva],
-    [Relva, Relva, Relva, Relva, Terra, Terra, Relva, Relva],
-    [Relva, Relva, Relva, Relva, Relva, Relva, Terra, Relva],
-    [Relva, Relva, Agua, Relva, Relva, Relva, Terra, Relva],
-    [Relva, Relva, Relva, Relva, Relva, Relva, Terra, Terra]
+  [ [Relva, Relva, Terra, Relva, Relva, Relva, Relva, Agua, Relva],
+    [Relva, Relva, Terra, Relva, Relva, Relva, Relva, Agua, Relva],
+    [Relva, Relva, Terra, Terra, Terra, Relva, Relva, Agua, Agua],
+    [Relva, Relva, Relva, Relva, Terra, Relva, Relva, Relva, Relva],
+    [Relva, Relva, Relva, Relva, Terra, Terra, Terra, Relva, Relva],
+    [Relva, Relva, Relva, Relva, Relva, Relva, Terra, Relva, Relva],
+    [Agua, Agua, Relva, Relva, Relva, Relva, Terra, Relva, Relva],
+    [Relva, Agua, Agua, Relva, Relva, Relva, Terra, Relva, Relva],
+    [Relva, Relva, Agua, Relva, Relva, Relva, Terra, Terra, Terra]
   ]
 
 -- | Mapa para o modo médio
 inicializaMapaMedio :: Mapa
 inicializaMapaMedio =
-  [ [Relva, Relva, Terra, Relva, Relva, Terra, Relva, Agua, Relva],
-    [Relva, Terra, Terra, Relva, Relva, Terra, Relva, Relva, Relva],
-    [Relva, Relva, Terra, Terra, Terra, Relva, Relva, Relva, Relva],
+  [ [Relva, Relva, Terra, Relva, Relva, Relva, Relva, Agua, Relva],
+    [Relva, Relva, Terra, Relva, Relva, Relva, Relva, Agua, Relva],
+    [Relva, Relva, Terra, Terra, Terra, Relva, Relva, Agua, Agua],
     [Relva, Relva, Relva, Relva, Terra, Relva, Relva, Relva, Relva],
     [Relva, Relva, Relva, Relva, Terra, Terra, Terra, Relva, Relva],
     [Relva, Relva, Relva, Relva, Relva, Relva, Terra, Relva, Relva],
-    [Agua, Relva, Agua, Relva, Relva, Relva, Terra, Relva, Relva],
-    [Relva, Relva, Agua, Relva, Relva, Relva, Terra, Terra, Relva]
+    [Agua, Agua, Relva, Relva, Relva, Relva, Terra, Relva, Relva],
+    [Relva, Agua, Agua, Relva, Relva, Relva, Terra, Relva, Relva],
+    [Relva, Relva, Agua, Relva, Relva, Relva, Terra, Terra, Terra]
   ]
 
 -- | Mapa maior e mais desafiador para o modo difícil
 inicializaMapaDificil :: Mapa
 inicializaMapaDificil =
-  [ [Relva, Relva, Terra, Relva, Relva, Relva, Relva, Agua, Relva, Relva, Relva],
-    [Relva, Relva, Terra, Relva, Relva, Relva, Relva, Agua, Relva, Relva, Relva],
-    [Relva, Relva, Terra, Terra, Terra, Relva, Relva, Agua, Agua, Relva, Relva],
-    [Relva, Relva, Relva, Relva, Terra, Relva, Relva, Relva, Relva, Relva, Relva],
-    [Relva, Relva, Relva, Relva, Terra, Terra, Terra, Relva, Relva, Relva, Relva],
-    [Relva, Relva, Relva, Relva, Relva, Relva, Terra, Relva, Relva, Relva, Relva],
-    [Agua, Agua, Relva, Relva, Relva, Relva, Terra, Relva, Relva, Relva, Relva],
-    [Relva, Agua, Agua, Relva, Relva, Relva, Terra, Relva, Relva, Relva, Relva],
-    [Relva, Relva, Agua, Relva, Relva, Relva, Terra, Terra, Terra, Relva, Relva]
+  [ [Relva, Relva, Terra, Relva, Relva, Relva, Relva, Agua, Relva],
+    [Relva, Relva, Terra, Relva, Relva, Relva, Relva, Agua, Relva],
+    [Relva, Relva, Terra, Terra, Terra, Relva, Relva, Agua, Agua],
+    [Relva, Relva, Relva, Relva, Terra, Relva, Relva, Relva, Relva],
+    [Relva, Relva, Relva, Relva, Terra, Terra, Terra, Relva, Relva],
+    [Relva, Relva, Relva, Relva, Relva, Relva, Terra, Relva, Relva],
+    [Agua, Agua, Relva, Relva, Relva, Relva, Terra, Relva, Relva],
+    [Relva, Agua, Agua, Relva, Relva, Relva, Terra, Relva, Relva],
+    [Relva, Relva, Agua, Relva, Relva, Relva, Terra, Terra, Terra]
   ]
 
-
 -- ** Portais por Dificuldade ** --
+
 
 -- | Portais no modo fácil
 inicializaPortaisFacil :: [Portal]
@@ -158,11 +160,35 @@ inicializaPortaisFacil =
   [ Portal
       { posicaoPortal = (2, 1)
       , ondasPortal =
-          [ Onda
-              { inimigosOnda = [Inimigo (2, 1) Sul 30 0.01 50 5 [] | _ <- [1..3]],
-                cicloOnda = 5,
+          [ Onda -- primeira onda
+              { inimigosOnda = [Inimigo (2, 1) Sul 30 0.01 50 5 [] | _ <- [1 :: Int ..10]],
+                cicloOnda = 2.5,
                 tempoOnda = 10,
                 entradaOnda = 5
+              },
+            Onda -- segunda onda
+              { inimigosOnda = [Inimigo (2,1) Sul 35 0.015 60 7 [] | _ <- [1 :: Int ..11]],
+                cicloOnda = 2,
+                tempoOnda = 10,
+                entradaOnda = 50
+              },
+            Onda -- terceira onda
+              { inimigosOnda = [ Inimigo (2,1) Sul 40 0.02 70 10 [] | _ <- [1 :: Int ..12]],
+                cicloOnda = 1.5,
+                tempoOnda = 10,
+                entradaOnda = 85
+              },
+            Onda -- quarta onda
+              { inimigosOnda = [Inimigo (2,1) Sul 45 0.025 80 12 [] | _ <- [1 :: Int ..13]],
+                cicloOnda = 1.25,
+                tempoOnda = 10,
+                entradaOnda = 115
+              },
+            Onda -- quarta onda
+              { inimigosOnda = [Inimigo (2,1) Sul 50 0.03 100 15 [] | _ <- [1 :: Int ..14]],
+                cicloOnda = 1,
+                tempoOnda = 10,
+                entradaOnda = 200
               }
           ]
       }
@@ -174,11 +200,35 @@ inicializaPortaisMedio =
   [ Portal
       { posicaoPortal = (2, 1)
       , ondasPortal =
-          [ Onda
-              { inimigosOnda = [Inimigo (2, 1) Sul 40 0.02 75 7 [] | _ <- [1..6]],
-                cicloOnda = 4,
-                tempoOnda = 7,
-                entradaOnda = 4
+          [ Onda -- primeira onda
+              { inimigosOnda = [Inimigo (2, 1) Sul 50 0.02 50 7 [] | _ <- [1 :: Int ..10]],
+                cicloOnda = 2.5,
+                tempoOnda = 10,
+                entradaOnda = 5
+              },
+            Onda -- segunda onda
+              { inimigosOnda = [Inimigo (2,1) Sul 55 0.025 60 7 [] | _ <- [1 :: Int ..12]],
+                cicloOnda = 2,
+                tempoOnda = 10,
+                entradaOnda = 45
+              },
+            Onda -- terceira onda
+              { inimigosOnda = [ Inimigo (2,1) Sul 60 0.03 70 10 [] | _ <- [1 :: Int ..14]],
+                cicloOnda = 1.5,
+                tempoOnda = 10,
+                entradaOnda = 85
+              },
+            Onda -- quarta onda
+              { inimigosOnda = [Inimigo (2,1) Sul 65 0.035 80 12 [] | _ <- [1 :: Int ..16]],
+                cicloOnda = 1.25,
+                tempoOnda = 10,
+                entradaOnda = 115
+              },
+            Onda -- quarta onda
+              { inimigosOnda = [Inimigo (2,1) Sul 70 0.04 100 15 [] | _ <- [1 :: Int ..18]],
+                cicloOnda = 1,
+                tempoOnda = 10,
+                entradaOnda = 150
               }
           ]
       }
@@ -190,11 +240,35 @@ inicializaPortaisDificil =
   [ Portal
       { posicaoPortal = (2, 1)
       , ondasPortal =
-          [ Onda
-              { inimigosOnda = [Inimigo (2, 1) Sul 50 0.03 100 10 [] | _ <- [1..10]],
-                cicloOnda = 3,
-                tempoOnda = 5,
-                entradaOnda = 4
+          [ Onda -- primeira onda
+              { inimigosOnda = [Inimigo (2, 1) Sul 50 0.025 50 7 [] | _ <- [1 :: Int ..10]],
+                cicloOnda = 2.5,
+                tempoOnda = 10,
+                entradaOnda = 5
+              },
+            Onda -- segunda onda
+              { inimigosOnda = [Inimigo (2,1) Sul 60 0.03 60 7 [] | _ <- [1 :: Int ..13]],
+                cicloOnda = 2,
+                tempoOnda = 10,
+                entradaOnda = 50
+              },
+            Onda -- terceira onda
+              { inimigosOnda = [ Inimigo (2,1) Sul 70 0.035 70 10 [] | _ <- [1 :: Int ..16]],
+                cicloOnda = 1.5,
+                tempoOnda = 10,
+                entradaOnda = 90
+              },
+            Onda -- quarta onda
+              { inimigosOnda = [Inimigo (2,1) Sul 80 0.04 80 12 [] | _ <- [1 :: Int ..19]],
+                cicloOnda = 1.25,
+                tempoOnda = 10,
+                entradaOnda = 125
+              },
+            Onda -- quarta onda
+              { inimigosOnda = [Inimigo (2,1) Sul 100 0.045 100 15 [] | _ <- [1 :: Int ..21]],
+                cicloOnda = 1,
+                tempoOnda = 10,
+                entradaOnda = 160
               }
           ]
       }

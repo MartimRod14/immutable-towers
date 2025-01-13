@@ -10,7 +10,7 @@ import Graphics.Gloss.Interface.Pure.Game
       Event(EventKey) )
 import ImmutableTowers
 import Desenhar (tamanhoBloco)
-import Tarefa1 (posicaoValida)
+import Tarefa1 (posicaoValida, validaSobreposicaoTorres)
 
 
 
@@ -105,15 +105,21 @@ reageEventos (EventKey (MouseButton LeftButton) Down _ (x, y)) it =
                 -- Determina a linha e a coluna no mapa
                 coluna = floor (xRelativo / tamanhoBloco)
                 linha = floor (yRelativo / tamanhoBloco)
+
+                -- Nova posição da torre
+                novaTorre = torre { posicaoTorre = (fromIntegral coluna, fromIntegral linha) }
+                novasTorres = torres it ++ [novaTorre]
             in 
-                if posicaoValida (mapa it) linha coluna && (mapa it !! linha !! coluna == Relva)
-                  then it { torres = torres it ++ [torre { posicaoTorre = (fromIntegral coluna, fromIntegral linha) }],
-                            torreEmPosicionamento = Nothing }
-                  else it -- Não posiciona se a posição for inválida
+                if posicaoValida (mapa it) linha coluna 
+                   && (mapa it !! linha !! coluna == Relva) 
+                   && validaSobreposicaoTorres novasTorres -- Verifica sobreposição
+                  then it { torres = novasTorres, torreEmPosicionamento = Nothing }
+                  else it -- Não posiciona se a posição for inválida ou sobreposta
         Nothing -> it -- Nenhuma torre em posicionamento
     where 
         offsetMapaX = 150
         offsetMapaY = -125
+
 
 
 

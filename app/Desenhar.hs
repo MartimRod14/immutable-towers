@@ -55,9 +55,9 @@ desenha imagens it = case estadoJogo it of
 
 desenhaMenuDificuldade :: [(String, Picture)] -> Picture
 desenhaMenuDificuldade _ = Pictures
-    [ Translate (-300) 150 $ Scale 0.3 0.3 $ Text "1. Easy"
-    , Translate (-300) 0 $ Scale 0.3 0.3 $ Text "2. Intermediate"
-    , Translate (-300) (-150) $ Scale 0.3 0.3 $ Text "3. Hard"
+    [ Translate (-300) 150 $ Scale 0.3 0.3 $ Text "1. Facil"
+    , Translate (-300) 0 $ Scale 0.3 0.3 $ Text "2. Medio"
+    , Translate (-300) (-150) $ Scale 0.3 0.3 $ Text "3. Dificil"
     , Translate (-400) 300 $ Scale 0.5 0.5 $ Text "Escolha o nivel de dificuldade:"
     ]
 

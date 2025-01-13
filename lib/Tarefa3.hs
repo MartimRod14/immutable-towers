@@ -261,4 +261,3 @@ processaProjetil tempo projetil =
         Infinita -> Just projetil
 
 
-
