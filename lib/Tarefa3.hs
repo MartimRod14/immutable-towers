@@ -8,18 +8,28 @@ Copyright   : Pedro Miguel de Abreu Argainha <a104351@alunos.uminho.pt>
 
 Módulo para a realização da Tarefa 3 de LI1 em 2024/25.
 -}
+
 module Tarefa3 where
 
 import Data.List (minimumBy) -- Para usar minimumBy
 import Data.Function (on)    -- Para usar on
-
-
 import LI12425
 import Tarefa1
 import Tarefa2 ( atingeInimigo, inimigosNoAlcance, distancia ) 
 import Data.Maybe
 
+-- == Tarefa 3
+-- O propósito desta tarefa é implementar integralmente a simulação do modelo de jogo,
+-- concentrando-se nos movimentos dos inimigos e nas interações com as torres e a base.
 
+
+-- | Atualiza o estado do jogo ao longo de um intervalo de tempo.
+-- 
+-- Esta função processa:
+-- 1. O disparo de torres e seus efeitos nos inimigos.
+-- 2. O movimento dos inimigos em direção à base.
+-- 3. A atualização dos portais e ondas de inimigos.
+-- 4. A aplicação de créditos e dano à base.
 
 atualizaJogo :: Tempo -> Jogo -> Jogo   
 atualizaJogo tempo jogo
@@ -37,9 +47,7 @@ atualizaJogo tempo jogo
                 , portaisJogo = portaisAtualizados
                 }
 
-
-
-
+-- | Move um inimigo em direção à base considerando o mapa e os efeitos ativos.
 moveInimigo :: Mapa -> Posicao -> Inimigo -> Inimigo
 moveInimigo mapa base inimigo@(Inimigo (x, y) direcao vida vel ataque butim efeitos)
   | distancia (x, y) base <= velocidadeAjustada = inimigo { posicaoInimigo = base }
@@ -52,12 +60,13 @@ moveInimigo mapa base inimigo@(Inimigo (x, y) direcao vida vel ataque butim efei
           Nothing -> inimigo -- Sem movimentos válidos, mantém posição
   where
     velocidadeAjustada = ajustaVelocidade (projeteisInimigo inimigo) vel
-        -- Seleciona a posição mais próxima da base
+    -- | Seleciona a posição mais próxima da base
     escolherMelhorPosicao :: [Posicao] -> Posicao -> Maybe Posicao
     escolherMelhorPosicao [] _ = Nothing
     escolherMelhorPosicao posicoes destino =
       Just $ minimumBy (compare `on` (`distancia` destino)) posicoes
 
+-- | Move um inimigo gradualmente em direção a uma posição alvo.
 moverGradualmente :: Posicao -> Posicao -> Float -> Posicao
 moverGradualmente (x1, y1) (x2, y2) vel
     | dist == 0 = (x2, y2)
@@ -71,7 +80,8 @@ moverGradualmente (x1, y1) (x2, y2) vel
     dy = y2 - y1
     dist = sqrt (dx**2 + dy**2)
 
-
+-- | Atualiza o estado das torres e dos inimigos ao longo do tempo.
+-- Inclui disparos das torres e seus efeitos nos inimigos.
 atualizaTorres :: Tempo -> [Torre] -> [Inimigo] -> ([Torre], [Inimigo])
 atualizaTorres tempo [] inimigos = ([], inimigos)
 atualizaTorres tempo (torre:restoTorres) inimigos =
@@ -81,25 +91,23 @@ atualizaTorres tempo (torre:restoTorres) inimigos =
             | tempoTorre torre <= tempo && not (null inimigosAlvo) =
                 map (\i -> if i `elem` inimigosAlvo then atingeInimigo torre i else i) inimigos
             | otherwise = inimigos
-        
         torreAtualizada
             | tempoTorre torre > tempo = torre { tempoTorre = tempoTorre torre - tempo }
             | tempoTorre torre <= 0 && not (null inimigosAlvo) = torre { tempoTorre = cicloTorre torre }
             | otherwise = torre { tempoTorre = max 0 (tempoTorre torre - tempo) }
-
-
         (outrasTorres, inimigosFinal) = atualizaTorres tempo restoTorres inimigosAtualizados
     in 
         (torreAtualizada : outrasTorres, inimigosFinal)
 
-
-
+-- | Atualiza a vida de um inimigo ao ser atingido por uma torre.
 atualizaInimigo :: Torre -> Inimigo -> Inimigo
 atualizaInimigo torre inimigo =
     let danoAplicado = danoTorre torre
         vidaRestante = max 0 (vidaInimigo inimigo - danoAplicado)
     in inimigo { vidaInimigo = vidaRestante }
 
+-- | Processa os inimigos ao longo do tempo, atualizando suas posições,
+-- efeitos ativos e interações com a base.
 atualizaInimigos :: Tempo -> Jogo -> Jogo
 atualizaInimigos tempo jogo@Jogo { inimigosJogo, baseJogo } =
     let 
@@ -111,22 +119,15 @@ atualizaInimigos tempo jogo@Jogo { inimigosJogo, baseJogo } =
     in 
         jogo { inimigosJogo = inimigosRestantes, baseJogo = novaBase }
 
-
-
+-- | Calcula e aplica os créditos obtidos pela eliminação de inimigos.
 atualizaCreditos :: Jogo -> Jogo
 atualizaCreditos jogo@Jogo { inimigosJogo, baseJogo } =
     let 
-        -- Verifica os inimigos eliminados
         inimigosEliminados = filter (\i -> vidaInimigo i <= 0) inimigosJogo
-
-        -- Soma o butim de todos os inimigos eliminados
         creditosGanhos = sum (map butimInimigo inimigosEliminados)
-
-        -- Atualiza os créditos da base
         novaBase = baseJogo { creditosBase = creditosBase baseJogo + creditosGanhos }
     in 
         jogo { baseJogo = novaBase }
-
 
 -- | Atualiza a posição de um inimigo aplicando efeitos ativos 
 aplicaMovimentoInimigo :: Tempo -> Inimigo -> Inimigo
@@ -139,8 +140,7 @@ aplicaMovimentoInimigo tempo inimigo
             novaPosicao = calculaNovaPosicao (posicaoInimigo inimigo) (direcaoInimigo inimigo) deslocamento
         in inimigo { posicaoInimigo = novaPosicao } 
 
-
-
+-- | Ajusta a velocidade do inimigo consoante os efeitos nele provocados (sinergias)
 ajustaVelocidade :: [Projetil] -> Float -> Float 
 ajustaVelocidade projeteis velocidade =
     let
@@ -157,7 +157,7 @@ ajustaVelocidade projeteis velocidade =
             then 0 -- Gelo prevalece e zera a velocidade
             else max (velocidade * 0.1) velocidadeAjustada -- Limita a velocidade mínima a 10% da original
 
-
+-- | Aplica o dano contínuo do efeito "Fogo"
 aplicaDanoContinuo :: [Projetil] -> Float -> Tempo -> Float
 aplicaDanoContinuo [] vida _ = vida
 aplicaDanoContinuo (p:ps) vida tempo =
@@ -168,7 +168,7 @@ aplicaDanoContinuo (p:ps) vida tempo =
                 in aplicaDanoContinuo ps (max 0 (vida - dano)) tempo
 
 
--- | Calcula a nova posição do inimigo baseado na direção e na distância 
+-- | Calcula a nova posição de um inimigo com base na sua direção e deslocamento.
 calculaNovaPosicao :: Posicao -> Direcao -> Float -> Posicao
 calculaNovaPosicao (x, y) direcao deslocamento = case direcao of 
     Norte -> (x, y + deslocamento)
@@ -176,7 +176,8 @@ calculaNovaPosicao (x, y) direcao deslocamento = case direcao of
     Este -> (x + deslocamento, y)
     Oeste -> (x - deslocamento, y)
 
-
+-- | Processa a lista de inimigos, atualizando seus estados e calculando o dano 
+-- causado à base e os créditos obtidos pela eliminação de inimigos
 processaInimigos :: Tempo -> [Inimigo] -> Posicao -> ([Inimigo], Int, Int)
 processaInimigos _ [] _ = ([], 0, 0)
 processaInimigos tempo (i:is) basePos
@@ -197,12 +198,13 @@ processaInimigos tempo (i:is) basePos
            (inimigoAtualizado : restantes, dano, butim)
 
 
-
+-- | Verifica se um inimigo atingiu a base.
 atingiuBase :: Inimigo -> Posicao -> Bool
 atingiuBase Inimigo {posicaoInimigo = (ix, iy)} (bx, by) =
-    sqrt ((bx - ix) ** 2 + (by - iy) ** 2) <= 0.1 -- Verifica se está muito próximo
+    sqrt ((bx - ix) ** 2 + (by - iy) ** 2) <= 0.1
 
 
+-- | Verifica se o inimigo foi eliminado
 foiEliminado :: Inimigo -> Posicao -> Bool
 foiEliminado Inimigo { vidaInimigo, posicaoInimigo } posicaoBase =
     vidaInimigo <= 0 && posicaoInimigo /= posicaoBase
@@ -249,6 +251,8 @@ processaOnda onda (inimigosLancados, novasOndas)
         in (inimigoLancado : inimigosLancados, novaOnda : novasOndas)
     | otherwise = (inimigosLancados, onda : novasOndas)
 
+
+-- | Processa o projetil
 processaProjetil :: Tempo -> Projetil -> Maybe Projetil
 processaProjetil tempo projetil =
     case duracaoProjetil projetil of

@@ -12,7 +12,8 @@ module Tarefa1 where
 import LI12425
 import Data.List (nub)
 
-
+-- | Verifica se o estado do jogo é válido, garantindo que todos os elementos
+-- (portais, inimigos, torres e base) estão corretamente posicionados e configurados
 validaJogo :: Jogo -> Bool
 validaJogo jogo =
   let mapa = mapaJogo jogo
@@ -189,7 +190,7 @@ validaSobreposicaoTorres torres =
   let posicoes = map posicaoTorre torres
   in length posicoes == length (nub posicoes)
 
--- Critérios para Torres
+-- | Critérios para Torres
 -- 1. Torres devem estar posicionadas sobre relva.
 -- 2. O alcance da torre deve ser um valor positivo.
 -- 3. A rajada deve ser um valor positivo.
