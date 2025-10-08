@@ -1,7 +1,6 @@
 # Laboratórios de Informática I
 
-**Immutable Towers** é um jogo do género [Tower Defense](https://en.wikipedia.org/wiki/Tower_defense), desenvolvido em **Haskell** no âmbito da unidade curricular *Laboratórios de Informática I*, do curso de **Engenharia Informática** na **Universidade do Minho** (ano letivo 2024/2025).
-
+**Immutable Towers** é um jogo do género [Tower Defense](https://en.wikipedia.org/wiki/Tower_defense), desenvolvido em [Haskell](https://www.haskell.org/) no âmbito da unidade curricular *Laboratórios de Informática I*, do curso de **Engenharia Informática** na **Universidade do Minho** (ano letivo 2024/2025).
 O objetivo do jogo é impedir que ondas de inimigos alcancem a base do jogador.  
 Para isso, é necessário posicionar estrategicamente torres que atacam automaticamente os inimigos, evitando que estes destruam a base.
 
