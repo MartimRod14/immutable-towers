@@ -1,12 +1,23 @@
-# Laboratórios de Informática I
+# 🏰 Immutable Towers
 
-**Immutable Towers** é um jogo do género [Tower Defense](https://en.wikipedia.org/wiki/Tower_defense), desenvolvido em [Haskell](https://www.haskell.org/) no âmbito da unidade curricular *Laboratórios de Informática I*, do curso de **Engenharia Informática** na **Universidade do Minho** (ano letivo 2024/2025).
-O objetivo do jogo é impedir que ondas de inimigos alcancem a base do jogador.  
-Para isso, é necessário posicionar estrategicamente torres que atacam automaticamente os inimigos, evitando que estes destruam a base.
+**Immutable Towers** is a functional [Tower Defense](https://en.wikipedia.org/wiki/Tower_defense) game developed in [Haskell](https://www.haskell.org/) as part of the *Laboratórios de Informática I* course at the **University of Minho** (academic year 2024/2025).
+
+The objective of the game is to defend the player's base from waves of enemies by strategically placing towers that automatically attack enemies within their range.  
+The project was built entirely using **pure functional programming principles**, focusing on recursion, immutable data structures, and the **Gloss** library for the graphical interface.
 
 ---
 
-### 🏆 Nota final do projeto: **18/20**
+### 🎮 Gameplay Overview
+- Enemies spawn from portals and attempt to reach the player’s base.  
+- The player can purchase and place towers on valid terrain.  
+- Towers automatically detect and shoot enemies within range.  
+- Each defeated enemy grants credits, which can be used to buy more towers.  
+- The game ends when the base’s health reaches zero or all enemies are destroyed.
+
+---
+
+### 🏆 Project Info 
+**Grade:** 18 / 20  
 
 ## Executável
 
